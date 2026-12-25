@@ -252,10 +252,17 @@ export function computeObjectStats(root: THREE.Object3D): VehicleStats {
   let triangles = 0;
   let vertices = 0;
   let meshes = 0;
+  const uniqueMaterials = new Set<THREE.Material>();
 
   root.traverse((obj) => {
     if (obj instanceof THREE.Mesh) {
       meshes += 1;
+      const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+      for (const m of mats) {
+        if (m) {
+          uniqueMaterials.add(m);
+        }
+      }
       const geo = obj.geometry;
       const pos = geo.getAttribute('position');
       if (pos) {
@@ -274,6 +281,7 @@ export function computeObjectStats(root: THREE.Object3D): VehicleStats {
     vertices: Math.round(vertices),
     meshes,
     drawParts: meshes,
+    materials: uniqueMaterials.size,
   };
 }
 

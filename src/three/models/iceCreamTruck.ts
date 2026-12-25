@@ -723,9 +723,9 @@ export function buildIceCreamTruck(options?: {
   }
 
   // Rear cargo double-door seam, twin windows, and handles
-  const rearSeam = new THREE.Mesh(new THREE.PlaneGeometry(0.022, 0.86), darkSeam);
+  const rearSeam = new THREE.Mesh(new THREE.PlaneGeometry(0.022, 0.78), darkSeam);
   rearSeam.rotation.y = Math.PI;
-  rearSeam.position.set(0, 0.96, rearZ - 0.006);
+  rearSeam.position.set(0, 0.995, rearZ - 0.006);
   windowsGroup.add(rearSeam);
 
   const rFrameGeo = new THREE.PlaneGeometry(0.38, 0.36);

@@ -14,6 +14,7 @@ import { buildStreetKart } from './models/streetKart';
 import { buildSurferVan } from './models/surferVan';
 import { buildTacoVan } from './models/tacoVan';
 import { buildTaxiSedan } from './models/taxiSedan';
+import { optimizeVehicle } from './optimizer';
 import type { BuiltVehicle } from './types';
 
 export type VehicleModelBuilder = (options?: {
@@ -102,7 +103,15 @@ export function has3DModel(vehicleId: string): boolean {
 }
 
 export function get3DModelBuilder(vehicleId: string): VehicleModelBuilder | null {
-  return VEHICLE_MODEL_REGISTRY[vehicleId]?.builder ?? null;
+  const rawBuilder = VEHICLE_MODEL_REGISTRY[vehicleId]?.builder;
+  if (!rawBuilder) {
+    return null;
+  }
+  return (options) =>
+    optimizeVehicle(rawBuilder(options), {
+      maxAnisotropy: options?.maxAnisotropy,
+      vehicleId,
+    });
 }
 
 export function get3DDefaultPaint(vehicleId: string): string {

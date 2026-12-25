@@ -722,9 +722,9 @@ export function buildMiniAmbulance(options?: {
   }
 
   // Rear patient-box double doors seam, twin tall windows & vertical silver grab handles
-  const rearSeam = new THREE.Mesh(new THREE.PlaneGeometry(0.024, 0.96), darkSeam);
+  const rearSeam = new THREE.Mesh(new THREE.PlaneGeometry(0.024, 0.56), darkSeam);
   rearSeam.rotation.y = Math.PI;
-  rearSeam.position.set(0, 0.98, rearZ - 0.006);
+  rearSeam.position.set(0, 0.965, rearZ - 0.006);
   windowsGroup.add(rearSeam);
 
   const rWinFrameGeo = new THREE.PlaneGeometry(0.42, 0.42);

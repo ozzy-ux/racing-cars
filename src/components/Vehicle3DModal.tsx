@@ -9,7 +9,6 @@ import {
   Download,
   Grid3X3,
   Image as ImageIcon,
-  Lightbulb,
   Play,
   Square,
   X,
@@ -57,27 +56,6 @@ function getSwatchesForVehicle(defaultHex: string) {
 const _targetPos = new THREE.Vector3();
 const _targetLook = new THREE.Vector3();
 
-function createHeadlightGlowTexture(): THREE.CanvasTexture {
-  const size = 256;
-  const canvas = document.createElement('canvas');
-  canvas.width = size;
-  canvas.height = size;
-  const ctx = canvas.getContext('2d');
-  if (ctx) {
-    ctx.clearRect(0, 0, size, size);
-    const grad = ctx.createRadialGradient(size / 2, size * 0.22, 6, size / 2, size * 0.42, size * 0.48);
-    grad.addColorStop(0.0, 'rgba(255, 200, 92, 0.44)');
-    grad.addColorStop(0.42, 'rgba(255, 178, 68, 0.16)');
-    grad.addColorStop(1.0, 'rgba(255, 160, 50, 0.0)');
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, size, size);
-  }
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.needsUpdate = true;
-  return tex;
-}
-
 function detectSoftwareGl(): boolean {
   const probeCanvas = document.createElement('canvas');
   const gl = probeCanvas.getContext('webgl2');
@@ -95,7 +73,6 @@ export function Vehicle3DModal({ item, onClose }: Vehicle3DModalProps) {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const [activePreset, setActivePreset] = useState<CameraPresetKey>('hero');
   const [explode, setExplode] = useState(0);
-  const [lightsOn, setLightsOn] = useState(true);
   const [wireframe, setWireframe] = useState(false);
   const [driftMode, setDriftMode] = useState(false);
   const [showRef, setShowRef] = useState(false);
@@ -108,7 +85,6 @@ export function Vehicle3DModal({ item, onClose }: Vehicle3DModalProps) {
   const stateRef = useRef({
     explodeTarget: 0,
     explodeCurrent: 0,
-    lightsOn: true,
     wireframe: false,
     driftMode: false,
     paintHex: '#3ba4e6',
@@ -120,7 +96,6 @@ export function Vehicle3DModal({ item, onClose }: Vehicle3DModalProps) {
   const apiRef = useRef<{
     requestRender: () => void;
     ensureLoop: () => void;
-    applyLights: (on: boolean) => void;
     applyWireframe: (on: boolean) => void;
     applyPaint: (hex: string) => void;
     setCameraPreset: (key: CameraPresetKey) => void;
@@ -161,14 +136,12 @@ export function Vehicle3DModal({ item, onClose }: Vehicle3DModalProps) {
     const defaultPaint = get3DDefaultPaint(item.id);
     setActivePreset('hero');
     setExplode(0);
-    setLightsOn(true);
     setWireframe(false);
     setDriftMode(false);
     setShowRef(false);
     setPaintHex(defaultPaint);
     stateRef.current.explodeTarget = 0;
     stateRef.current.explodeCurrent = 0;
-    stateRef.current.lightsOn = true;
     stateRef.current.wireframe = false;
     stateRef.current.driftMode = false;
     stateRef.current.paintHex = defaultPaint;
@@ -280,72 +253,7 @@ export function Vehicle3DModal({ item, onClose }: Vehicle3DModalProps) {
     shadowPlane.position.y = 0.004;
     scene.add(shadowPlane);
 
-    // Headlight warm floor pools (matches reference photo soft glow reflection!)
-    const glowTex = createHeadlightGlowTexture();
-    const glowGeo = new THREE.PlaneGeometry(0.95, 1.35);
-    glowGeo.rotateX(-Math.PI / 2);
-    const glowMat = new THREE.MeshBasicMaterial({
-      map: glowTex,
-      transparent: true,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-      opacity: 0.9,
-    });
-    const glowZ =
-      item.id === 'pink-lowrider'
-        ? 2.32
-        : item.id === 'short-school-bus' || item.id === 'mini-firetruck'
-          ? 2.24
-          : item.id === 'taxi-sedan' ||
-              item.id === 'police-sedan' ||
-              item.id === 'pizza-pickup' ||
-              item.id === 'taco-van' ||
-              item.id === 'ice-cream-truck' ||
-              item.id === 'mini-ambulance'
-            ? 2.16
-            : item.id === 'surfer-van'
-              ? 2.08
-              : item.id === 'street-kart' || item.id === 'mini-tractor'
-                ? 1.76
-                : item.id === 'beach-buggy'
-                  ? 1.78
-                  : item.id === 'micro-kei'
-                    ? 1.84
-                    : item.id === 'rally-coupe'
-                      ? 1.98
-                      : 2.02;
-    const glowX =
-      item.id === 'short-school-bus'
-        ? 0.59
-        : item.id === 'pink-lowrider'
-          ? 0.56
-          : item.id === 'mini-firetruck'
-            ? 0.52
-            : item.id === 'mini-tractor'
-              ? 0.21
-              : item.id === 'street-kart'
-                ? 0.42
-                : item.id === 'beach-buggy'
-                  ? 0.41
-                  : item.id === 'ice-cream-truck'
-                    ? 0.48
-                    : item.id === 'mini-ambulance'
-                      ? 0.49
-                      : item.id === 'rally-coupe' ||
-                          item.id === 'taxi-sedan' ||
-                          item.id === 'police-sedan' ||
-                          item.id === 'pizza-pickup' ||
-                          item.id === 'surfer-van' ||
-                          item.id === 'taco-van'
-                        ? 0.5
-                        : 0.51;
-    const glowLeft = new THREE.Mesh(glowGeo, glowMat);
-    glowLeft.position.set(glowX, 0.008, glowZ);
-    const glowRight = new THREE.Mesh(glowGeo, glowMat);
-    glowRight.position.set(-glowX, 0.008, glowZ);
-    scene.add(glowLeft, glowRight);
-
-    // Build procedural vehicle model
+    // Build optimized race-ready procedural vehicle model (5 meshes, 1 shared material)
     const maxAniso = renderer.capabilities.getMaxAnisotropy();
     const vehicle: BuiltVehicle = builder({
       maxAnisotropy: maxAniso,
@@ -353,11 +261,6 @@ export function Vehicle3DModal({ item, onClose }: Vehicle3DModalProps) {
     });
     scene.add(vehicle.root);
     setStats(vehicle.stats);
-
-    // Apply initial toggles
-    vehicle.setLightsEnabled(stateRef.current.lightsOn);
-    glowLeft.visible = stateRef.current.lightsOn;
-    glowRight.visible = stateRef.current.lightsOn;
 
     if (!isSoftwareGl) {
       renderer.compile(scene, camera);
@@ -615,12 +518,6 @@ export function Vehicle3DModal({ item, onClose }: Vehicle3DModalProps) {
     apiRef.current = {
       requestRender,
       ensureLoop,
-      applyLights: (on: boolean) => {
-        vehicle.setLightsEnabled(on);
-        glowLeft.visible = on;
-        glowRight.visible = on;
-        requestRender();
-      },
       applyWireframe: (on: boolean) => {
         vehicle.root.traverse((obj) => {
           if (obj instanceof THREE.Mesh) {
@@ -705,9 +602,6 @@ export function Vehicle3DModal({ item, onClose }: Vehicle3DModalProps) {
       shadowGeo.dispose();
       shadowMat.dispose();
       shadowTex.dispose();
-      glowGeo.dispose();
-      glowMat.dispose();
-      glowTex.dispose();
       envTarget.dispose();
       renderer.dispose();
       if (renderer.domElement.parentNode === container) {
@@ -725,15 +619,6 @@ export function Vehicle3DModal({ item, onClose }: Vehicle3DModalProps) {
     setExplode(val);
     stateRef.current.explodeTarget = val;
     apiRef.current?.ensureLoop();
-  }, []);
-
-  const handleLightsToggle = useCallback(() => {
-    setLightsOn((prev) => {
-      const next = !prev;
-      stateRef.current.lightsOn = next;
-      apiRef.current?.applyLights(next);
-      return next;
-    });
   }, []);
 
   const handleWireframeToggle = useCallback(() => {
@@ -795,17 +680,35 @@ export function Vehicle3DModal({ item, onClose }: Vehicle3DModalProps) {
           </div>
           {stats && (
             <div className="mt-1 flex flex-wrap items-center gap-x-2 text-[11px] text-[#9fb0c7] tabular-nums">
+              <span className="font-semibold text-[#f2b705]">
+                {toPersianDigits(stats.drawParts)} draw call
+              </span>
+              <span aria-hidden="true" className="text-[#4a5a73]">
+                ·
+              </span>
+              <span>
+                {toPersianDigits(stats.materials)} متریال
+                {stats.originalMaterials !== undefined && (
+                  <span className="text-[#6f8099]">
+                    {' '}(قبل: {toPersianDigits(stats.originalMaterials)})
+                  </span>
+                )}
+              </span>
+              <span aria-hidden="true" className="text-[#4a5a73]">
+                ·
+              </span>
+              <span>
+                {toPersianDigits(stats.meshes)} مش
+                {stats.originalMeshes !== undefined && (
+                  <span className="text-[#6f8099]">
+                    {' '}(قبل: {toPersianDigits(stats.originalMeshes)})
+                  </span>
+                )}
+              </span>
+              <span aria-hidden="true" className="text-[#4a5a73]">
+                ·
+              </span>
               <span>{toPersianDigits(stats.triangles)} مثلث</span>
-              <span aria-hidden="true" className="text-[#4a5a73]">
-                ·
-              </span>
-              <span>{toPersianDigits(stats.meshes)} قطعه</span>
-              <span aria-hidden="true" className="text-[#4a5a73]">
-                ·
-              </span>
-              <span dir="ltr" style={{ fontFamily: 'var(--font-latin)' }}>
-                هدف: {item.estimatedTris} tris
-              </span>
             </div>
           )}
         </div>
@@ -922,7 +825,7 @@ export function Vehicle3DModal({ item, onClose }: Vehicle3DModalProps) {
               htmlFor="explode-slider"
               className="whitespace-nowrap text-[11px] text-[#9fb0c7]"
             >
-              تفکیک قطعات
+              تفکیک چرخ‌ها
             </label>
             <input
               id="explode-slider"
@@ -975,19 +878,6 @@ export function Vehicle3DModal({ item, onClose }: Vehicle3DModalProps) {
                 <Play className="h-3 w-3" aria-hidden="true" />
               )}
               <span>دریفت</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={handleLightsToggle}
-              className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-medium transition-colors ${
-                lightsOn
-                  ? 'bg-[#f2b705]/20 text-[#f2b705]'
-                  : 'bg-[#1c2536] text-[#9fb0c7] hover:bg-[#273349]'
-              }`}
-            >
-              <Lightbulb className="h-3 w-3" aria-hidden="true" />
-              <span>چراغ</span>
             </button>
 
             <button
