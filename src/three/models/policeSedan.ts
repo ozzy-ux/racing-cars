@@ -262,7 +262,7 @@ function createPoliceWheel(params: {
   hubMat: THREE.Material;
 }): { wheelGroup: THREE.Group; spinGroup: THREE.Group } {
   const { radius, width, dishDepth, side, tireMat, rimMat, spokeMat, hubMat } = params;
-  const segs = 10;
+  const segs = 24;
 
   const wheelGroup = new THREE.Group();
   wheelGroup.name = `wheel_${side}`;
@@ -279,9 +279,14 @@ function createPoliceWheel(params: {
   // 5-point outer profile (matches #5/#6, saves 80 hidden inner tris)
   const tirePts = [
     new THREE.Vector2(rimOuterR * 0.99, -lipX),
+    new THREE.Vector2(rimOuterR * 1.06, -halfW * 0.98),
     new THREE.Vector2(shoulderR, -halfW),
-    new THREE.Vector2(radius, -halfW * 0.68),
-    new THREE.Vector2(radius, halfW * 0.68),
+    new THREE.Vector2(radius * 0.992, -halfW * 0.58),
+    new THREE.Vector2(radius, -halfW * 0.22),
+    new THREE.Vector2(radius, halfW * 0.22),
+    new THREE.Vector2(radius * 0.992, halfW * 0.58),
+    new THREE.Vector2(shoulderR, halfW),
+    new THREE.Vector2(rimOuterR * 1.06, halfW * 0.98),
     new THREE.Vector2(rimOuterR, lipX),
   ];
   const tireGeo = new THREE.LatheGeometry(tirePts, segs);
@@ -309,7 +314,7 @@ function createPoliceWheel(params: {
 
   // 8-spoke gunmetal alloy disc recessed inside deep-dish barrel
   const spokeDisc = new THREE.Mesh(
-    new THREE.CircleGeometry(rimInnerR * 0.98, 10).rotateY(Math.PI / 2),
+    new THREE.CircleGeometry(rimInnerR * 0.98, 24).rotateY(Math.PI / 2),
     spokeMat
   );
   spokeDisc.position.x = hubX - 0.002;
@@ -317,21 +322,21 @@ function createPoliceWheel(params: {
 
   // Raised center hub boss (open-ended cylinder + outer cap)
   const hubCap = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.048, 0.062, 0.044, 6, 1, true).rotateZ(-Math.PI / 2),
+    new THREE.CylinderGeometry(0.048, 0.062, 0.044, 16, 1, true).rotateZ(-Math.PI / 2),
     hubMat
   );
   hubCap.position.x = hubX + 0.020;
   spinGroup.add(hubCap);
 
   const hubFace = new THREE.Mesh(
-    new THREE.CircleGeometry(0.048, 6).rotateY(Math.PI / 2),
+    new THREE.CircleGeometry(0.048, 24).rotateY(Math.PI / 2),
     hubMat
   );
   hubFace.position.x = hubX + 0.042;
   spinGroup.add(hubFace);
 
   const innerCap = new THREE.Mesh(
-    new THREE.CircleGeometry(rimOuterR * 0.99, 6).rotateY(-Math.PI / 2),
+    new THREE.CircleGeometry(rimOuterR * 0.99, 24).rotateY(-Math.PI / 2),
     tireMat
   );
   innerCap.position.x = -lipX;
@@ -571,7 +576,7 @@ export function buildPoliceSedan(options?: {
   const allWheelSpinGroups: THREE.Group[] = [];
 
   const wheelR = 0.285;
-  const wheelGroundY = wheelR * Math.cos(Math.PI / 10);
+  const wheelGroundY = wheelR;
   const frontAxleZ = 0.96;
   const rearAxleZ = -0.96;
   const bodyHalfW = 0.72;
@@ -661,7 +666,7 @@ export function buildPoliceSedan(options?: {
     topFlat: 0.39,
     bottomY: -0.105,
     width: 0.15,
-    segments: 4,
+    segments: 14,
   });
 
   const fL = new THREE.Mesh(fenderGeo, bodyPaint);
@@ -918,8 +923,8 @@ export function buildPoliceSedan(options?: {
   const lightsGroup = new THREE.Group();
   lightsGroup.name = 'lights';
 
-  const hlBezelGeo = new THREE.CylinderGeometry(0.128, 0.138, 0.048, 8).rotateX(Math.PI / 2);
-  const hlLensGeo = new THREE.CircleGeometry(0.106, 8);
+  const hlBezelGeo = new THREE.CylinderGeometry(0.128, 0.138, 0.048, 18).rotateX(Math.PI / 2);
+  const hlLensGeo = new THREE.CircleGeometry(0.106, 18);
   for (const side of [1, -1] as const) {
     const bezel = new THREE.Mesh(hlBezelGeo, darkTrim);
     bezel.position.set(side * 0.51, 0.435, 1.508);

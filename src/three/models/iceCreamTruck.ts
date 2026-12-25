@@ -173,7 +173,7 @@ function createIceWheel(params: {
 }): { wheelGroup: THREE.Group; spinGroup: THREE.Group } {
   const { radius, width, dishDepth, side, tireMat, rimMat, hubMat } = params;
   const hw = width / 2;
-  const segs = 8;
+  const segs = 24;
 
   const wheelGroup = new THREE.Group();
   const spinGroup = new THREE.Group();
@@ -186,8 +186,10 @@ function createIceWheel(params: {
   // Open 4-point low-poly tire tread + sidewalls (~48 tris per tire)
   const tirePts = [
     new THREE.Vector2(rimOuterR * 0.985, -lipX),
-    new THREE.Vector2(radius, -hw * 0.72),
-    new THREE.Vector2(radius, hw * 0.72),
+    new THREE.Vector2(radius * 0.96, -hw),
+    new THREE.Vector2(radius, -hw * 0.55),
+    new THREE.Vector2(radius, hw * 0.55),
+    new THREE.Vector2(radius * 0.96, hw),
     new THREE.Vector2(rimOuterR * 0.985, lipX),
   ];
   const tireGeo = new THREE.LatheGeometry(tirePts, segs);
@@ -214,7 +216,7 @@ function createIceWheel(params: {
   spinGroup.add(discMesh);
 
   // Raised hexagonal lug cap
-  const hubGeo = new THREE.CylinderGeometry(rimInnerR * 0.36, rimInnerR * 0.44, 0.055, 6);
+  const hubGeo = new THREE.CylinderGeometry(rimInnerR * 0.36, rimInnerR * 0.44, 0.055, 16);
   hubGeo.rotateZ(Math.PI / 2);
   const hubMesh = new THREE.Mesh(hubGeo, hubMat);
   hubMesh.position.x = hubX + 0.022;
@@ -610,7 +612,7 @@ export function buildIceCreamTruck(options?: {
     width: 0.19,
     topFlat: 0.34,
     bottomY: underY - wheelGroundY,
-    segments: 3,
+    segments: 12,
   });
 
   for (const [z, side, name] of [
@@ -903,9 +905,9 @@ export function buildIceCreamTruck(options?: {
   bodyTiltGroup.add(lightsGroup);
   explodeParts.push(lightsGroup);
 
-  const hlBezelGeo = new THREE.CylinderGeometry(0.128, 0.128, 0.036, 8, 1, true);
+  const hlBezelGeo = new THREE.CylinderGeometry(0.128, 0.128, 0.036, 18, 1, true);
   hlBezelGeo.rotateX(Math.PI / 2);
-  const hlLensGeo = new THREE.CircleGeometry(0.112, 8);
+  const hlLensGeo = new THREE.CircleGeometry(0.112, 18);
   const markerGeo = new THREE.PlaneGeometry(0.09, 0.058);
 
   for (const side of [1, -1] as const) {

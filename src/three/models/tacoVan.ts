@@ -248,7 +248,7 @@ function createTacoWheel(params: {
   hubMat: THREE.Material;
 }): { wheelGroup: THREE.Group; spinGroup: THREE.Group } {
   const { radius, width, dishDepth, side, tireMat, rimMat, hubMat } = params;
-  const segs = 8;
+  const segs = 24;
 
   const wheelGroup = new THREE.Group();
   wheelGroup.name = `wheel_${side}`;
@@ -264,9 +264,14 @@ function createTacoWheel(params: {
 
   const tirePts = [
     new THREE.Vector2(rimOuterR * 0.99, -lipX),
+    new THREE.Vector2(rimOuterR * 1.06, -halfW * 0.98),
     new THREE.Vector2(shoulderR, -halfW),
-    new THREE.Vector2(radius, -halfW * 0.68),
-    new THREE.Vector2(radius, halfW * 0.68),
+    new THREE.Vector2(radius * 0.992, -halfW * 0.58),
+    new THREE.Vector2(radius, -halfW * 0.22),
+    new THREE.Vector2(radius, halfW * 0.22),
+    new THREE.Vector2(radius * 0.992, halfW * 0.58),
+    new THREE.Vector2(shoulderR, halfW),
+    new THREE.Vector2(rimOuterR * 1.06, halfW * 0.98),
     new THREE.Vector2(rimOuterR, lipX),
   ];
   const tireGeo = new THREE.LatheGeometry(tirePts, segs);
@@ -292,28 +297,28 @@ function createTacoWheel(params: {
   spinGroup.add(rimMesh);
 
   const backDisc = new THREE.Mesh(
-    new THREE.CircleGeometry(rimInnerR * 0.96, 6).rotateY(Math.PI / 2),
+    new THREE.CircleGeometry(rimInnerR * 0.96, 24).rotateY(Math.PI / 2),
     rimMat
   );
   backDisc.position.x = hubX - 0.005;
   spinGroup.add(backDisc);
 
   const hubCap = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.054, 0.07, 0.052, 6, 1, true).rotateZ(-Math.PI / 2),
+    new THREE.CylinderGeometry(0.054, 0.07, 0.052, 16, 1, true).rotateZ(-Math.PI / 2),
     hubMat
   );
   hubCap.position.x = hubX + 0.025;
   spinGroup.add(hubCap);
 
   const hubFace = new THREE.Mesh(
-    new THREE.CircleGeometry(0.054, 6).rotateY(Math.PI / 2),
+    new THREE.CircleGeometry(0.054, 24).rotateY(Math.PI / 2),
     hubMat
   );
   hubFace.position.x = hubX + 0.052;
   spinGroup.add(hubFace);
 
   const innerCap = new THREE.Mesh(
-    new THREE.CircleGeometry(rimOuterR * 0.99, 5).rotateY(-Math.PI / 2),
+    new THREE.CircleGeometry(rimOuterR * 0.99, 24).rotateY(-Math.PI / 2),
     tireMat
   );
   innerCap.position.x = -lipX;
@@ -652,7 +657,7 @@ export function buildTacoVan(options?: {
     topFlat: 0.39,
     bottomY: -0.105,
     width: 0.148,
-    segments: 3,
+    segments: 12,
   });
 
   const fL = new THREE.Mesh(fenderGeo, bodyPaint);
@@ -903,7 +908,7 @@ export function buildTacoVan(options?: {
 
   // Rounded bottom tortilla fold keel bridging left & right shells
   const foldKeel = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.08, 0.08, 1.12, 6).rotateX(Math.PI / 2),
+    new THREE.CylinderGeometry(0.08, 0.08, 1.12, 16).rotateX(Math.PI / 2),
     tacoShellMat
   );
   foldKeel.position.set(0, shellPivotY + 0.02, 0);
@@ -1001,7 +1006,7 @@ export function buildTacoVan(options?: {
   );
   exhGroup.add(exhPipe);
   const exhHole = new THREE.Mesh(
-    new THREE.CircleGeometry(0.045, 6).rotateY(Math.PI),
+    new THREE.CircleGeometry(0.045, 24).rotateY(Math.PI),
     wheelWell
   );
   exhHole.position.z = -0.111;
@@ -1017,8 +1022,8 @@ export function buildTacoVan(options?: {
   const lightsGroup = new THREE.Group();
   lightsGroup.name = 'lights';
 
-  const hlBezelGeo = new THREE.CylinderGeometry(0.132, 0.142, 0.048, 8, 1, true).rotateX(Math.PI / 2);
-  const hlLensGeo = new THREE.CircleGeometry(0.11, 8);
+  const hlBezelGeo = new THREE.CylinderGeometry(0.132, 0.142, 0.048, 18, 1, true).rotateX(Math.PI / 2);
+  const hlLensGeo = new THREE.CircleGeometry(0.11, 18);
   for (const side of [1, -1] as const) {
     const bezel = new THREE.Mesh(hlBezelGeo, darkTrim);
     bezel.position.set(side * 0.50, 0.43, 1.506);
@@ -1031,7 +1036,7 @@ export function buildTacoVan(options?: {
   }
 
   // Round amber side markers cleanly ahead of front widebody flares
-  const markerGeo = new THREE.CircleGeometry(0.036, 8);
+  const markerGeo = new THREE.CircleGeometry(0.036, 18);
   for (const side of [1, -1] as const) {
     const marker = new THREE.Mesh(markerGeo, amberMarker);
     marker.rotation.y = side === 1 ? Math.PI / 2 : -Math.PI / 2;

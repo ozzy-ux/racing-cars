@@ -168,7 +168,7 @@ function createSurferWheel(params: {
   hubMat: THREE.Material;
 }): { wheelGroup: THREE.Group; spinGroup: THREE.Group } {
   const { radius, width, dishDepth, side, tireMat, rimMat, hubMat } = params;
-  const segs = 8;
+  const segs = 24;
 
   const wheelGroup = new THREE.Group();
   wheelGroup.name = `wheel_${side}`;
@@ -185,9 +185,14 @@ function createSurferWheel(params: {
   // 5-point outer tire profile
   const tirePts = [
     new THREE.Vector2(rimOuterR * 0.99, -lipX),
+    new THREE.Vector2(rimOuterR * 1.06, -halfW * 0.98),
     new THREE.Vector2(shoulderR, -halfW),
-    new THREE.Vector2(radius, -halfW * 0.68),
-    new THREE.Vector2(radius, halfW * 0.68),
+    new THREE.Vector2(radius * 0.992, -halfW * 0.58),
+    new THREE.Vector2(radius, -halfW * 0.22),
+    new THREE.Vector2(radius, halfW * 0.22),
+    new THREE.Vector2(radius * 0.992, halfW * 0.58),
+    new THREE.Vector2(shoulderR, halfW),
+    new THREE.Vector2(rimOuterR * 1.06, halfW * 0.98),
     new THREE.Vector2(rimOuterR, lipX),
   ];
   const tireGeo = new THREE.LatheGeometry(tirePts, segs);
@@ -214,7 +219,7 @@ function createSurferWheel(params: {
   spinGroup.add(rimMesh);
 
   const backDisc = new THREE.Mesh(
-    new THREE.CircleGeometry(rimInnerR * 0.96, 6).rotateY(Math.PI / 2),
+    new THREE.CircleGeometry(rimInnerR * 0.96, 24).rotateY(Math.PI / 2),
     rimMat
   );
   backDisc.position.x = hubX - 0.005;
@@ -222,21 +227,21 @@ function createSurferWheel(params: {
 
   // Classic convex gray center hubcap
   const hubCap = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.056, 0.072, 0.052, 6, 1, true).rotateZ(-Math.PI / 2),
+    new THREE.CylinderGeometry(0.056, 0.072, 0.052, 16, 1, true).rotateZ(-Math.PI / 2),
     hubMat
   );
   hubCap.position.x = hubX + 0.025;
   spinGroup.add(hubCap);
 
   const hubFace = new THREE.Mesh(
-    new THREE.CircleGeometry(0.056, 6).rotateY(Math.PI / 2),
+    new THREE.CircleGeometry(0.056, 24).rotateY(Math.PI / 2),
     hubMat
   );
   hubFace.position.x = hubX + 0.052;
   spinGroup.add(hubFace);
 
   const innerCap = new THREE.Mesh(
-    new THREE.CircleGeometry(rimOuterR * 0.99, 5).rotateY(-Math.PI / 2),
+    new THREE.CircleGeometry(rimOuterR * 0.99, 24).rotateY(-Math.PI / 2),
     tireMat
   );
   innerCap.position.x = -lipX;
@@ -527,7 +532,7 @@ export function buildSurferVan(options?: {
     topFlat: 0.38,
     bottomY: -0.105,
     width: 0.145,
-    segments: 3,
+    segments: 12,
   });
 
   const fL = new THREE.Mesh(fenderGeo, bodyPaint);
@@ -838,7 +843,7 @@ export function buildSurferVan(options?: {
   );
   exhGroup.add(exhPipe);
   const exhHole = new THREE.Mesh(
-    new THREE.CircleGeometry(0.045, 6).rotateY(Math.PI),
+    new THREE.CircleGeometry(0.045, 24).rotateY(Math.PI),
     wheelWell
   );
   exhHole.position.z = -0.111;
@@ -855,8 +860,8 @@ export function buildSurferVan(options?: {
   lightsGroup.name = 'lights';
 
   // 2 big round classic VW headlights flanking the cream V-chevron
-  const hlBezelGeo = new THREE.CylinderGeometry(0.132, 0.142, 0.048, 8, 1, true).rotateX(Math.PI / 2);
-  const hlLensGeo = new THREE.CircleGeometry(0.11, 8);
+  const hlBezelGeo = new THREE.CylinderGeometry(0.132, 0.142, 0.048, 18, 1, true).rotateX(Math.PI / 2);
+  const hlLensGeo = new THREE.CircleGeometry(0.11, 18);
   for (const side of [1, -1] as const) {
     const bezel = new THREE.Mesh(hlBezelGeo, bumperGray);
     bezel.position.set(side * 0.50, 0.44, 1.466);
@@ -869,7 +874,7 @@ export function buildSurferVan(options?: {
   }
 
   // Iconic small round amber bullet turn signals above each headlight
-  const turnGeo = new THREE.CircleGeometry(0.042, 8);
+  const turnGeo = new THREE.CircleGeometry(0.042, 18);
   for (const side of [1, -1] as const) {
     const turn = new THREE.Mesh(turnGeo, amberMarker);
     turn.position.set(side * 0.55, 0.605, 1.468);

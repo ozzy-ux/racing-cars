@@ -310,7 +310,7 @@ function createLowriderWheel(params: {
   spokeMat: THREE.Material;
 }): { wheelGroup: THREE.Group; spinGroup: THREE.Group } {
   const { radius, width, dishDepth, side, tireMat, chromeMat, spokeMat } = params;
-  const segs = 10;
+  const segs = 24;
 
   const wheelGroup = new THREE.Group();
   wheelGroup.name = `wheel_${side}`;
@@ -327,9 +327,14 @@ function createLowriderWheel(params: {
   // Low-profile stretched tire (5-point outer profile, saves 80 hidden inner tris)
   const tirePts = [
     new THREE.Vector2(rimOuterR * 0.99, -lipX),
+    new THREE.Vector2(rimOuterR * 1.06, -halfW * 0.98),
     new THREE.Vector2(shoulderR, -halfW),
-    new THREE.Vector2(radius, -halfW * 0.68),
-    new THREE.Vector2(radius, halfW * 0.68),
+    new THREE.Vector2(radius * 0.992, -halfW * 0.58),
+    new THREE.Vector2(radius, -halfW * 0.22),
+    new THREE.Vector2(radius, halfW * 0.22),
+    new THREE.Vector2(radius * 0.992, halfW * 0.58),
+    new THREE.Vector2(shoulderR, halfW),
+    new THREE.Vector2(rimOuterR * 1.06, halfW * 0.98),
     new THREE.Vector2(rimOuterR, lipX),
   ];
   const tireGeo = new THREE.LatheGeometry(tirePts, segs);
@@ -357,7 +362,7 @@ function createLowriderWheel(params: {
 
   // Dense 32-spoke chrome wire wheel disc recessed deep inside barrel
   const spokeDisc = new THREE.Mesh(
-    new THREE.CircleGeometry(rimInnerR * 0.98, 10).rotateY(Math.PI / 2),
+    new THREE.CircleGeometry(rimInnerR * 0.98, 24).rotateY(Math.PI / 2),
     spokeMat
   );
   spokeDisc.position.x = hubX - 0.002;
@@ -365,14 +370,14 @@ function createLowriderWheel(params: {
 
   // Tiny center chrome spinner cap boss
   const hubCap = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.036, 0.048, 0.042, 6, 1, true).rotateZ(-Math.PI / 2),
+    new THREE.CylinderGeometry(0.036, 0.048, 0.042, 16, 1, true).rotateZ(-Math.PI / 2),
     chromeMat
   );
   hubCap.position.x = hubX + 0.020;
   spinGroup.add(hubCap);
 
   const innerCap = new THREE.Mesh(
-    new THREE.CircleGeometry(rimOuterR * 0.99, 6).rotateY(-Math.PI / 2),
+    new THREE.CircleGeometry(rimOuterR * 0.99, 24).rotateY(-Math.PI / 2),
     tireMat
   );
   innerCap.position.x = -lipX;
@@ -551,7 +556,7 @@ export function buildPinkLowrider(options?: {
   const allWheelSpinGroups: THREE.Group[] = [];
 
   const wheelR = 0.27;
-  const wheelGroundY = wheelR * Math.cos(Math.PI / 10);
+  const wheelGroundY = wheelR;
   const frontAxleZ = 1.06;
   const rearAxleZ = -1.04;
   const bodyHalfW = 0.74;
@@ -648,7 +653,7 @@ export function buildPinkLowrider(options?: {
     topFlat: 0.37,
     bottomY: -0.105,
     width: 0.145,
-    segments: 4,
+    segments: 14,
   });
 
   const fL = new THREE.Mesh(fenderGeo, bodyPaint);
@@ -873,7 +878,7 @@ export function buildPinkLowrider(options?: {
 
   // Iconic chrome quad headlight rectangular surround housings + 4 round glowing lamps
   const quadBezelGeo = new THREE.BoxGeometry(0.34, 0.165, 0.036);
-  const hlLensGeo = new THREE.CircleGeometry(0.068, 8);
+  const hlLensGeo = new THREE.CircleGeometry(0.068, 18);
   for (const side of [1, -1] as const) {
     const cx = side * 0.56;
     const housing = new THREE.Mesh(quadBezelGeo, chrome);
@@ -896,8 +901,8 @@ export function buildPinkLowrider(options?: {
 
   // Iconic '64 Impala triple-round rear taillights (red, red, white reverse inner!)
   const tlBarGeo = new THREE.BoxGeometry(0.46, 0.145, 0.028);
-  const tlRingGeo = new THREE.CircleGeometry(0.058, 8);
-  const tlDotGeo = new THREE.CircleGeometry(0.048, 8);
+  const tlRingGeo = new THREE.CircleGeometry(0.058, 18);
+  const tlDotGeo = new THREE.CircleGeometry(0.048, 18);
   for (const side of [1, -1] as const) {
     const cx = side * 0.48;
     const bar = new THREE.Mesh(tlBarGeo, chrome);
