@@ -90,10 +90,10 @@ export function createHatchMaterials(paintHex = '#3ba4e6'): HatchMaterialSet {
   });
 
   const headlight = new THREE.MeshStandardMaterial({
-    color: new THREE.Color('#fff1c7'),
-    emissive: new THREE.Color('#ffc44d'),
-    emissiveIntensity: 1.55,
-    roughness: 0.18,
+    color: new THREE.Color('#fff6d8'),
+    emissive: new THREE.Color('#ffd978'),
+    emissiveIntensity: 2.15,
+    roughness: 0.14,
     metalness: 0.0,
   });
 
