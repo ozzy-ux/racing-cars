@@ -294,29 +294,51 @@ export function Vehicle3DModal({ item, onClose }: Vehicle3DModalProps) {
     const glowZ =
       item.id === 'pink-lowrider'
         ? 2.32
-        : item.id === 'taxi-sedan' || item.id === 'police-sedan'
-          ? 2.16
-          : item.id === 'street-kart'
-            ? 1.76
-            : item.id === 'beach-buggy'
-              ? 1.78
-              : item.id === 'micro-kei'
-                ? 1.84
-                : item.id === 'rally-coupe'
-                  ? 1.98
-                  : 2.02;
+        : item.id === 'short-school-bus' || item.id === 'mini-firetruck'
+          ? 2.24
+          : item.id === 'taxi-sedan' ||
+              item.id === 'police-sedan' ||
+              item.id === 'pizza-pickup' ||
+              item.id === 'taco-van' ||
+              item.id === 'ice-cream-truck' ||
+              item.id === 'mini-ambulance'
+            ? 2.16
+            : item.id === 'surfer-van'
+              ? 2.08
+              : item.id === 'street-kart' || item.id === 'mini-tractor'
+                ? 1.76
+                : item.id === 'beach-buggy'
+                  ? 1.78
+                  : item.id === 'micro-kei'
+                    ? 1.84
+                    : item.id === 'rally-coupe'
+                      ? 1.98
+                      : 2.02;
     const glowX =
-      item.id === 'pink-lowrider'
-        ? 0.56
-        : item.id === 'street-kart'
-          ? 0.42
-          : item.id === 'beach-buggy'
-            ? 0.41
-            : item.id === 'rally-coupe' ||
-                item.id === 'taxi-sedan' ||
-                item.id === 'police-sedan'
-              ? 0.5
-              : 0.51;
+      item.id === 'short-school-bus'
+        ? 0.59
+        : item.id === 'pink-lowrider'
+          ? 0.56
+          : item.id === 'mini-firetruck'
+            ? 0.52
+            : item.id === 'mini-tractor'
+              ? 0.21
+              : item.id === 'street-kart'
+                ? 0.42
+                : item.id === 'beach-buggy'
+                  ? 0.41
+                  : item.id === 'ice-cream-truck'
+                    ? 0.48
+                    : item.id === 'mini-ambulance'
+                      ? 0.49
+                      : item.id === 'rally-coupe' ||
+                          item.id === 'taxi-sedan' ||
+                          item.id === 'police-sedan' ||
+                          item.id === 'pizza-pickup' ||
+                          item.id === 'surfer-van' ||
+                          item.id === 'taco-van'
+                        ? 0.5
+                        : 0.51;
     const glowLeft = new THREE.Mesh(glowGeo, glowMat);
     glowLeft.position.set(glowX, 0.008, glowZ);
     const glowRight = new THREE.Mesh(glowGeo, glowMat);
