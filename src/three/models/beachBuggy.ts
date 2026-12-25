@@ -288,7 +288,7 @@ function createBuggyWheel(params: {
   hubMat: THREE.Material;
 }): { wheelGroup: THREE.Group; spinGroup: THREE.Group } {
   const { radius, width, dishDepth, side, tireMat, rimMat, hubMat } = params;
-  const segs = 10;
+  const segs = 24;
 
   const wheelGroup = new THREE.Group();
   wheelGroup.name = `wheel_${side}`;
@@ -305,10 +305,14 @@ function createBuggyWheel(params: {
   // Big balloon off-road chevron tire
   const tirePts = [
     new THREE.Vector2(rimOuterR, -lipX),
+    new THREE.Vector2(rimOuterR * 1.08, -halfW * 0.98),
     new THREE.Vector2(shoulderR, -halfW),
-    new THREE.Vector2(radius, -halfW * 0.68),
-    new THREE.Vector2(radius, halfW * 0.68),
+    new THREE.Vector2(radius * 0.992, -halfW * 0.58),
+    new THREE.Vector2(radius, -halfW * 0.22),
+    new THREE.Vector2(radius, halfW * 0.22),
+    new THREE.Vector2(radius * 0.992, halfW * 0.58),
     new THREE.Vector2(shoulderR, halfW),
+    new THREE.Vector2(rimOuterR * 1.08, halfW * 0.98),
     new THREE.Vector2(rimOuterR, lipX),
   ];
   const tireGeo = new THREE.LatheGeometry(tirePts, segs);
@@ -336,7 +340,7 @@ function createBuggyWheel(params: {
 
   // Deep recessed dish back disc (6 segs - shaded inside steelie barrel)
   const backDisc = new THREE.Mesh(
-    new THREE.CircleGeometry(rimInnerR * 0.96, 6).rotateY(Math.PI / 2),
+    new THREE.CircleGeometry(rimInnerR * 0.96, 24).rotateY(Math.PI / 2),
     rimMat
   );
   backDisc.position.x = hubX - 0.005;
@@ -344,7 +348,7 @@ function createBuggyWheel(params: {
 
   // Center raised axle hub boss
   const hubCap = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.068, 0.088, 0.06, 6).rotateZ(-Math.PI / 2),
+    new THREE.CylinderGeometry(0.068, 0.088, 0.06, 16).rotateZ(-Math.PI / 2),
     hubMat
   );
   hubCap.position.x = hubX + 0.025;
@@ -352,7 +356,7 @@ function createBuggyWheel(params: {
 
   // Solid rear inner tire back cap (6 segs - hidden facing chassis)
   const innerCap = new THREE.Mesh(
-    new THREE.CircleGeometry(rimOuterR * 0.99, 6).rotateY(-Math.PI / 2),
+    new THREE.CircleGeometry(rimOuterR * 0.99, 24).rotateY(-Math.PI / 2),
     tireMat
   );
   innerCap.position.x = -lipX;
@@ -533,8 +537,8 @@ export function buildBeachBuggy(options?: {
   // Aggressive open-wheel staggered beach buggy proportions
   const frontWheelR = 0.32;
   const rearWheelR = 0.375;
-  const frontGroundY = frontWheelR * Math.cos(Math.PI / 10);
-  const rearGroundY = rearWheelR * Math.cos(Math.PI / 10);
+  const frontGroundY = frontWheelR;
+  const rearGroundY = rearWheelR;
   const frontAxleZ = 0.88;
   const rearAxleZ = -0.82;
   const bodyHalfW = 0.56;
@@ -805,7 +809,7 @@ export function buildBeachBuggy(options?: {
   // Dual round yellow rally fog lights mounted cleanly beneath/against the front roof header bar
   // (8-seg round dark-metal housing so pods pop cleanly off the yellow bar instead of blurring into it!)
   const fogHousingGeo = new THREE.CylinderGeometry(0.082, 0.074, 0.078, 8).rotateX(Math.PI / 2);
-  const fogLensGeo = new THREE.CircleGeometry(0.064, 8);
+  const fogLensGeo = new THREE.CircleGeometry(0.064, 18);
   for (const side of [1, -1] as const) {
     const housing = new THREE.Mesh(fogHousingGeo, metalDark);
     housing.position.set(side * 0.23, 1.485, fZ + 0.055);
@@ -850,7 +854,7 @@ export function buildBeachBuggy(options?: {
 
   // Dual angled stubby rear exhaust pipes (grouped so mouth hole sits dead-center!)
   const exhGeo = new THREE.CylinderGeometry(0.044, 0.048, 0.34, 6, 1, true).rotateX(Math.PI / 2);
-  const exhHoleGeo = new THREE.CircleGeometry(0.044, 6).rotateY(Math.PI);
+  const exhHoleGeo = new THREE.CircleGeometry(0.044, 24).rotateY(Math.PI);
   for (const side of [1, -1] as const) {
     const pipeGroup = new THREE.Group();
     pipeGroup.position.set(side * 0.26, 0.80, -0.94);
@@ -906,9 +910,9 @@ export function buildBeachBuggy(options?: {
 
   // Dual proud round headlight pods perched cleanly ON TOP of the sloped front hood cheeks (zero sinking!)
   const podGeo = new THREE.CylinderGeometry(0.108, 0.098, 0.13, 8).rotateX(Math.PI / 2);
-  const hlLensGeo = new THREE.CircleGeometry(0.088, 8);
+  const hlLensGeo = new THREE.CircleGeometry(0.088, 18);
   const podMountGeo = new THREE.BoxGeometry(0.068, 0.065, 0.08);
-  const turnGeo = new THREE.CylinderGeometry(0.036, 0.036, 0.03, 6).rotateX(Math.PI / 2);
+  const turnGeo = new THREE.CylinderGeometry(0.036, 0.036, 0.03, 16).rotateX(Math.PI / 2);
   for (const side of [1, -1] as const) {
     // Mounting stalk seated directly into hood slope (y~0.59 at z=1.10) up into pod bottom
     const mount = new THREE.Mesh(podMountGeo, metalDark);

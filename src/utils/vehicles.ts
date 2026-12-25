@@ -30,9 +30,9 @@ export const VEHICLES: VehicleItem[] = [
     vehicleSize: 'small',
     sizeLabel: 'کوچک',
     roleLabel: 'چابک و خوش‌دریفت',
-    modelingMethod: 'وایدبادی Low-Poly',
+    modelingMethod: 'وایدبادی نرم‌تر',
     summary:
-      'هاچ‌بک کوتاه آبی‌آسمونی با سقف سفید، فاصله محور کم، باله‌ی سقفی کوچک و گلگیرهای پهن برای پیچ‌های تند.',
+      'هاچ‌بک کوتاه آبی‌آسمونی با سقف سفید، فاصله محور کم، باله‌ی سقفی کوچک و گلگیرهای پهن برای پیچ‌های تند. بدنه‌ی نرم‌تر، قوس گلگیر گردتر و چرخ‌های گرد با رینگ پنج‌پره.',
     rearFocus: 'عرض زیاد نسبت به طول کم و اسپویلر سقفی باعث میشه تو تغییر مسیرهای سریع خیلی تیز دیده بشه.',
     baseParts: [
       'مکعب کوتاه و پهن بدون صندوق عقب',
@@ -41,7 +41,7 @@ export const VEHICLES: VehicleItem[] = [
       'گلگیرهای بیرون‌زده و چرخ‌های درشت دریفت',
     ],
     accentHex: '#56b4e9',
-    estimatedTris: '750–1,150',
+    estimatedTris: '5,200–6,400',
   },
   {
     id: 'micro-kei',
@@ -63,7 +63,7 @@ export const VEHICLES: VehicleItem[] = [
       'متریال دو رنگ سبز/کرم با چراغ‌های گرد',
     ],
     accentHex: '#9fd15b',
-    estimatedTris: '700–1,100',
+    estimatedTris: '3,600–4,100',
   },
   {
     id: 'beach-buggy',
@@ -85,7 +85,7 @@ export const VEHICLES: VehicleItem[] = [
       'بلوک موتور ساده در عقب با اگزوزهای کوتاه',
     ],
     accentHex: '#35c4b8',
-    estimatedTris: '950–1,450',
+    estimatedTris: '3,400–3,900',
   },
   {
     id: 'street-kart',
@@ -107,7 +107,7 @@ export const VEHICLES: VehicleItem[] = [
       'چرخ‌های عقب پهن‌تر از چرخ‌های جلو',
     ],
     accentHex: '#ff784f',
-    estimatedTris: '600–950',
+    estimatedTris: '3,200–3,700',
   },
   {
     id: 'rally-coupe',
@@ -129,7 +129,7 @@ export const VEHICLES: VehicleItem[] = [
       'رنگ‌بندی دو رنگ سفید و قرمز مسابقه‌ای',
     ],
     accentHex: '#e63946',
-    estimatedTris: '850–1,250',
+    estimatedTris: '3,600–4,100',
   },
 
   // --- MEDIUM / STREET & PICKUP (6) ---
@@ -153,7 +153,7 @@ export const VEHICLES: VehicleItem[] = [
       'گلگیرهای وایدبادی و تایرهای عمیق دریفت',
     ],
     accentHex: '#f5a95a',
-    estimatedTris: '850–1,300',
+    estimatedTris: '3,400–3,900',
   },
   {
     id: 'police-sedan',
@@ -175,7 +175,7 @@ export const VEHICLES: VehicleItem[] = [
       'دیکال ستاره‌ی زرد روی در سفید',
     ],
     accentHex: '#6ea8fe',
-    estimatedTris: '900–1,350',
+    estimatedTris: '3,500–4,000',
   },
   {
     id: 'pink-lowrider',
@@ -197,7 +197,7 @@ export const VEHICLES: VehicleItem[] = [
       'شیشه‌ی مات آبی و رینگ‌های عمیق Low-Poly',
     ],
     accentHex: '#f06ba8',
-    estimatedTris: '1,000–1,450',
+    estimatedTris: '3,400–3,900',
   },
   {
     id: 'pizza-pickup',
@@ -219,7 +219,7 @@ export const VEHICLES: VehicleItem[] = [
       'تابلوی سقفی Emission و جعبه‌های تخت روی هم',
     ],
     accentHex: '#f1613b',
-    estimatedTris: '950–1,400',
+    estimatedTris: '3,400–3,900',
   },
   {
     id: 'surfer-van',
@@ -241,7 +241,7 @@ export const VEHICLES: VehicleItem[] = [
       'رینگ‌های کلاسیک سفید و سپر ساده',
     ],
     accentHex: '#38a3e6',
-    estimatedTris: '850–1,250',
+    estimatedTris: '3,400–3,900',
   },
   {
     id: 'taco-van',
@@ -263,7 +263,7 @@ export const VEHICLES: VehicleItem[] = [
       'رنگ‌بندی گرم نارنجی، قرمز و زرد',
     ],
     accentHex: '#f4a261',
-    estimatedTris: '950–1,400',
+    estimatedTris: '3,500–4,000',
   },
 
   // --- HEAVY / UTILITY (5) ---
@@ -287,7 +287,7 @@ export const VEHICLES: VehicleItem[] = [
       'چراغ‌های Emission سقف و تابلوی ۸ضلعی Stop',
     ],
     accentHex: '#f2b705',
-    estimatedTris: '900–1,350',
+    estimatedTris: '3,400–3,900',
   },
   {
     id: 'mini-firetruck',
@@ -309,7 +309,7 @@ export const VEHICLES: VehicleItem[] = [
       'نردبون با مکعب‌های باریک و Array Modifier',
     ],
     accentHex: '#e13b4d',
-    estimatedTris: '1,050–1,550',
+    estimatedTris: '3,600–4,100',
   },
   {
     id: 'ice-cream-truck',
@@ -331,7 +331,7 @@ export const VEHICLES: VehicleItem[] = [
       'پنجره‌ی بسته با متریال آبی مات و سایبان ۵تکه',
     ],
     accentHex: '#8ce0c6',
-    estimatedTris: '950–1,450',
+    estimatedTris: '2,800–3,200',
   },
   {
     id: 'mini-ambulance',
@@ -353,7 +353,7 @@ export const VEHICLES: VehicleItem[] = [
       'سپر جلو و عقب قطور برای حس تانک',
     ],
     accentHex: '#ef4444',
-    estimatedTris: '850–1,250',
+    estimatedTris: '2,500–3,000',
   },
   {
     id: 'mini-tractor',
@@ -375,7 +375,7 @@ export const VEHICLES: VehicleItem[] = [
       'لوله‌ی اگزوز عمودی برای افکت دود و نیترو',
     ],
     accentHex: '#eab308',
-    estimatedTris: '950–1,450',
+    estimatedTris: '2,200–2,700',
   },
 ];
 

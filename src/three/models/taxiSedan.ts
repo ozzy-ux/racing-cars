@@ -230,7 +230,7 @@ function createTaxiWheel(params: {
   hubMat: THREE.Material;
 }): { wheelGroup: THREE.Group; spinGroup: THREE.Group } {
   const { radius, width, dishDepth, side, tireMat, rimMat, hubMat } = params;
-  const segs = 10;
+  const segs = 24;
 
   const wheelGroup = new THREE.Group();
   wheelGroup.name = `wheel_${side}`;
@@ -247,9 +247,14 @@ function createTaxiWheel(params: {
   // 5-point outer profile (skips redundant inner lip shoulder to save 80 tris across 4 wheels)
   const tirePts = [
     new THREE.Vector2(rimOuterR * 0.99, -lipX),
+    new THREE.Vector2(rimOuterR * 1.06, -halfW * 0.98),
     new THREE.Vector2(shoulderR, -halfW),
-    new THREE.Vector2(radius, -halfW * 0.68),
-    new THREE.Vector2(radius, halfW * 0.68),
+    new THREE.Vector2(radius * 0.992, -halfW * 0.58),
+    new THREE.Vector2(radius, -halfW * 0.22),
+    new THREE.Vector2(radius, halfW * 0.22),
+    new THREE.Vector2(radius * 0.992, halfW * 0.58),
+    new THREE.Vector2(shoulderR, halfW),
+    new THREE.Vector2(rimOuterR * 1.06, halfW * 0.98),
     new THREE.Vector2(rimOuterR, lipX),
   ];
   const tireGeo = new THREE.LatheGeometry(tirePts, segs);
@@ -276,7 +281,7 @@ function createTaxiWheel(params: {
   spinGroup.add(rimMesh);
 
   const backDisc = new THREE.Mesh(
-    new THREE.CircleGeometry(rimInnerR * 0.96, 8).rotateY(Math.PI / 2),
+    new THREE.CircleGeometry(rimInnerR * 0.96, 24).rotateY(Math.PI / 2),
     rimMat
   );
   backDisc.position.x = hubX - 0.005;
@@ -284,21 +289,21 @@ function createTaxiWheel(params: {
 
   // Open-ended center hub cap + outer hex face
   const hubCap = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.056, 0.072, 0.054, 6, 1, true).rotateZ(-Math.PI / 2),
+    new THREE.CylinderGeometry(0.056, 0.072, 0.054, 16, 1, true).rotateZ(-Math.PI / 2),
     hubMat
   );
   hubCap.position.x = hubX + 0.025;
   spinGroup.add(hubCap);
 
   const hubFace = new THREE.Mesh(
-    new THREE.CircleGeometry(0.056, 6).rotateY(Math.PI / 2),
+    new THREE.CircleGeometry(0.056, 24).rotateY(Math.PI / 2),
     hubMat
   );
   hubFace.position.x = hubX + 0.052;
   spinGroup.add(hubFace);
 
   const innerCap = new THREE.Mesh(
-    new THREE.CircleGeometry(rimOuterR * 0.99, 6).rotateY(-Math.PI / 2),
+    new THREE.CircleGeometry(rimOuterR * 0.99, 24).rotateY(-Math.PI / 2),
     tireMat
   );
   innerCap.position.x = -lipX;
@@ -533,7 +538,7 @@ export function buildTaxiSedan(options?: {
   const allWheelSpinGroups: THREE.Group[] = [];
 
   const wheelR = 0.285;
-  const wheelGroundY = wheelR * Math.cos(Math.PI / 10);
+  const wheelGroundY = wheelR;
   const frontAxleZ = 0.96;
   const rearAxleZ = -0.96;
   const bodyHalfW = 0.72;
@@ -636,7 +641,7 @@ export function buildTaxiSedan(options?: {
     topFlat: 0.39,
     bottomY: -0.105,
     width: 0.15,
-    segments: 4,
+    segments: 14,
   });
 
   const fL = new THREE.Mesh(fenderGeo, bodyPaint);
@@ -879,8 +884,8 @@ export function buildTaxiSedan(options?: {
   lightsGroup.name = 'lights';
 
   // 2 chunky round glowing headlights flanking the vertical chrome grille
-  const hlBezelGeo = new THREE.CylinderGeometry(0.128, 0.138, 0.048, 8).rotateX(Math.PI / 2);
-  const hlLensGeo = new THREE.CircleGeometry(0.106, 8);
+  const hlBezelGeo = new THREE.CylinderGeometry(0.128, 0.138, 0.048, 18).rotateX(Math.PI / 2);
+  const hlLensGeo = new THREE.CircleGeometry(0.106, 18);
   for (const side of [1, -1] as const) {
     const bezel = new THREE.Mesh(hlBezelGeo, darkTrim);
     bezel.position.set(side * 0.50, 0.435, 1.508);

@@ -263,7 +263,7 @@ function createKeiDriftWheel(params: {
   spokeMat: THREE.Material;
 }): { wheelGroup: THREE.Group; spinGroup: THREE.Group } {
   const { radius, width, dishDepth, side, tireMat, rimMat, spokeMat } = params;
-  const segs = 10;
+  const segs = 24;
 
   const wheelGroup = new THREE.Group();
   wheelGroup.name = `wheel_${side}`;
@@ -280,10 +280,14 @@ function createKeiDriftWheel(params: {
   // Chunky balloon-profile tire with chevron tread UV mapping
   const tirePts = [
     new THREE.Vector2(rimOuterR, -lipX),
+    new THREE.Vector2(rimOuterR * 1.08, -halfW * 0.98),
     new THREE.Vector2(shoulderR, -halfW),
-    new THREE.Vector2(radius, -halfW * 0.66),
-    new THREE.Vector2(radius, halfW * 0.66),
+    new THREE.Vector2(radius * 0.992, -halfW * 0.56),
+    new THREE.Vector2(radius, -halfW * 0.22),
+    new THREE.Vector2(radius, halfW * 0.22),
+    new THREE.Vector2(radius * 0.992, halfW * 0.56),
     new THREE.Vector2(shoulderR, halfW),
+    new THREE.Vector2(rimOuterR * 1.08, halfW * 0.98),
     new THREE.Vector2(rimOuterR, lipX),
   ];
   const tireGeo = new THREE.LatheGeometry(tirePts, segs);
@@ -329,7 +333,7 @@ function createKeiDriftWheel(params: {
 
   // Center bronze lug hub
   const hubCap = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.055, 0.068, 0.05, 6).rotateZ(-Math.PI / 2),
+    new THREE.CylinderGeometry(0.055, 0.068, 0.05, 16).rotateZ(-Math.PI / 2),
     rimMat
   );
   hubCap.position.x = hubX + 0.028;
@@ -337,7 +341,7 @@ function createKeiDriftWheel(params: {
 
   // Solid rear inner tire back cap (6 segs - hidden underbody)
   const innerCap = new THREE.Mesh(
-    new THREE.CircleGeometry(rimOuterR * 0.99, 6).rotateY(-Math.PI / 2),
+    new THREE.CircleGeometry(rimOuterR * 0.99, 24).rotateY(-Math.PI / 2),
     tireMat
   );
   innerCap.position.x = -lipX;
@@ -606,7 +610,7 @@ export function buildMicroKei(options?: {
     topFlat: 0.40,
     bottomY: -0.075,
     width: 0.14,
-    segments: 4,
+    segments: 14,
   });
 
   const rearFenderGeo = createWidebodyFenderGeometry({
@@ -615,7 +619,7 @@ export function buildMicroKei(options?: {
     topFlat: 0.42,
     bottomY: -0.075,
     width: 0.165,
-    segments: 4,
+    segments: 14,
   });
 
   const fL = new THREE.Mesh(frontFenderGeo, bodyPaint);
@@ -864,7 +868,7 @@ export function buildMicroKei(options?: {
   bumpersGroup.add(exhaustOuter);
 
   const exhaustHole = new THREE.Mesh(
-    new THREE.CircleGeometry(0.046, 8).rotateY(Math.PI),
+    new THREE.CircleGeometry(0.046, 24).rotateY(Math.PI),
     wheelWell
   );
   exhaustHole.position.set(-0.426, 0.245, -1.398);
@@ -881,8 +885,8 @@ export function buildMicroKei(options?: {
   lightsGroup.name = 'lights';
 
   // Dual round glowing headlights flanking the slatted grille
-  const hlBezelGeo = new THREE.CylinderGeometry(0.138, 0.148, 0.05, 10, 1, false).rotateX(Math.PI / 2);
-  const hlLensGeo = new THREE.CircleGeometry(0.112, 10);
+  const hlBezelGeo = new THREE.CylinderGeometry(0.138, 0.148, 0.05, 18, 1, false).rotateX(Math.PI / 2);
+  const hlLensGeo = new THREE.CircleGeometry(0.112, 18);
   for (const side of [1, -1] as const) {
     const bezel = new THREE.Mesh(hlBezelGeo, trimCharcoal);
     bezel.position.set(side * 0.51, 0.51, 1.26);
@@ -958,7 +962,7 @@ export function buildMicroKei(options?: {
   explodeParts.push(trimGroup);
 
   // --- 9. OVERSIZED KNOBBY KEI WHEELS (flat bottom resting flush at y = 0!) ---
-  const wheelGroundY = wheelR * Math.cos(Math.PI / 10);
+  const wheelGroundY = wheelR;
   const wheelPlacements: Array<{
     name: string;
     x: number;

@@ -146,7 +146,7 @@ function createRallyWheel(params: {
   hubMat: THREE.Material;
 }): { wheelGroup: THREE.Group; spinGroup: THREE.Group } {
   const { radius, width, dishDepth, side, tireMat, rimMat, hubMat } = params;
-  const segs = 10;
+  const segs = 24;
 
   const wheelGroup = new THREE.Group();
   wheelGroup.name = `wheel_${side}`;
@@ -162,9 +162,14 @@ function createRallyWheel(params: {
 
   const tirePts = [
     new THREE.Vector2(rimOuterR * 0.99, -lipX),
+    new THREE.Vector2(rimOuterR * 1.06, -halfW * 0.98),
     new THREE.Vector2(shoulderR, -halfW),
-    new THREE.Vector2(radius, -halfW * 0.68),
-    new THREE.Vector2(radius, halfW * 0.68),
+    new THREE.Vector2(radius * 0.992, -halfW * 0.58),
+    new THREE.Vector2(radius, -halfW * 0.22),
+    new THREE.Vector2(radius, halfW * 0.22),
+    new THREE.Vector2(radius * 0.992, halfW * 0.58),
+    new THREE.Vector2(shoulderR, halfW),
+    new THREE.Vector2(rimOuterR * 1.06, halfW * 0.98),
     new THREE.Vector2(rimOuterR, lipX),
   ];
   const tireGeo = new THREE.LatheGeometry(tirePts, segs);
@@ -192,7 +197,7 @@ function createRallyWheel(params: {
 
   // Crisp recessed white/silver inner turbofan disc
   const backDisc = new THREE.Mesh(
-    new THREE.CircleGeometry(rimInnerR * 0.97, 8).rotateY(Math.PI / 2),
+    new THREE.CircleGeometry(rimInnerR * 0.97, 24).rotateY(Math.PI / 2),
     rimMat
   );
   backDisc.position.x = hubX - 0.005;
@@ -200,14 +205,14 @@ function createRallyWheel(params: {
 
   // Dark center hub lug boss (open-ended cylinder + outer cap, saves hidden inner cap)
   const hubCap = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.056, 0.072, 0.052, 6, 1, true).rotateZ(-Math.PI / 2),
+    new THREE.CylinderGeometry(0.056, 0.072, 0.052, 16, 1, true).rotateZ(-Math.PI / 2),
     hubMat
   );
   hubCap.position.x = hubX + 0.024;
   spinGroup.add(hubCap);
 
   const hubFace = new THREE.Mesh(
-    new THREE.CircleGeometry(0.056, 6).rotateY(Math.PI / 2),
+    new THREE.CircleGeometry(0.056, 24).rotateY(Math.PI / 2),
     hubMat
   );
   hubFace.position.x = hubX + 0.050;
@@ -215,7 +220,7 @@ function createRallyWheel(params: {
 
   // Hidden inner rear tire back cap
   const innerCap = new THREE.Mesh(
-    new THREE.CircleGeometry(rimOuterR * 0.99, 6).rotateY(-Math.PI / 2),
+    new THREE.CircleGeometry(rimOuterR * 0.99, 24).rotateY(-Math.PI / 2),
     tireMat
   );
   innerCap.position.x = -lipX;
@@ -387,7 +392,7 @@ export function buildRallyCoupe(options?: {
   const allWheelSpinGroups: THREE.Group[] = [];
 
   const wheelR = 0.295;
-  const wheelGroundY = wheelR * Math.cos(Math.PI / 10);
+  const wheelGroundY = wheelR;
   const frontAxleZ = 0.86;
   const rearAxleZ = -0.86;
   const bodyHalfW = 0.72;
@@ -505,7 +510,7 @@ export function buildRallyCoupe(options?: {
     topFlat: 0.38,
     bottomY: -0.095,
     width: 0.14,
-    segments: 4,
+    segments: 14,
   });
   const rearFenderGeo = createWidebodyFenderGeometry({
     innerRadius: 0.335,
@@ -513,7 +518,7 @@ export function buildRallyCoupe(options?: {
     topFlat: 0.40,
     bottomY: -0.095,
     width: 0.165,
-    segments: 4,
+    segments: 14,
   });
 
   const fL = new THREE.Mesh(frontFenderGeo, bodyPaint);
@@ -780,7 +785,7 @@ export function buildRallyCoupe(options?: {
 
   // Outer pair: 2 main round headlights
   const mainBezelGeo = new THREE.CylinderGeometry(0.115, 0.122, 0.055, 8).rotateX(Math.PI / 2);
-  const mainLensGeo = new THREE.CircleGeometry(0.096, 8);
+  const mainLensGeo = new THREE.CircleGeometry(0.096, 18);
   for (const side of [1, -1] as const) {
     const bezel = new THREE.Mesh(mainBezelGeo, darkTrim);
     bezel.position.set(side * 0.53, 0.46, 1.352);
@@ -794,7 +799,7 @@ export function buildRallyCoupe(options?: {
 
   // Inner row: 3 DEAD-LEVEL, perfectly symmetric bold rally fog pods!
   const fogPodGeo = new THREE.CylinderGeometry(0.094, 0.088, 0.095, 8).rotateX(Math.PI / 2);
-  const fogLensGeo = new THREE.CircleGeometry(0.077, 8);
+  const fogLensGeo = new THREE.CircleGeometry(0.077, 18);
   for (const fx of [-0.24, 0, 0.24]) {
     const pod = new THREE.Mesh(fogPodGeo, bumperGray);
     pod.position.set(fx, 0.455, 1.38);

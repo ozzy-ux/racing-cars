@@ -88,7 +88,7 @@ function createCoggedTireGeometry(
   rimR: number,
   width: number
 ): THREE.BufferGeometry {
-  const segs = 16; // 8 chunky radial lugs around the tire
+  const segs = 32; // 8 chunky radial lugs, each spanning 2 arc segments
   const hw = width / 2;
   const treadHW = hw * 0.86;
   const pos: number[] = [];
@@ -102,12 +102,14 @@ function createCoggedTireGeometry(
     pos.push(...a, ...b, ...c, ...a, ...c, ...d);
   };
 
+  const lugRadius = (index: number) => (index % 4 < 2 ? outerR : grooveR);
+
   for (let i = 0; i < segs; i += 1) {
     const a0 = (i / segs) * Math.PI * 2;
     const a1 = ((i + 1) / segs) * Math.PI * 2;
-    // Slight step-to-step alternating radius creates bold 3D tractor tread silhouette!
-    const r0 = i % 2 === 0 ? outerR : grooveR;
-    const r1 = (i + 1) % 2 === 0 ? outerR : grooveR;
+    // Two arc samples per lug keep the chunky tread while rounding the carcass
+    const r0 = lugRadius(i);
+    const r1 = lugRadius(i + 1);
 
     const c0 = Math.cos(a0);
     const s0 = Math.sin(a0);
@@ -160,7 +162,7 @@ function createTractorWheel(params: {
   const rimInnerR = radius * 0.495;
   const grooveR = radius * 0.905;
   const tireBeadX = hw * 0.92;
-  const segs = 16;
+  const segs = 32;
 
   const wheelGroup = new THREE.Group();
   const spinGroup = new THREE.Group();
@@ -190,14 +192,14 @@ function createTractorWheel(params: {
   spinGroup.add(discMesh);
 
   // Heavy industrial hub cap
-  const hubGeo = new THREE.CylinderGeometry(rimInnerR * 0.36, rimInnerR * 0.46, 0.068, 6);
+  const hubGeo = new THREE.CylinderGeometry(rimInnerR * 0.36, rimInnerR * 0.46, 0.068, 16);
   hubGeo.rotateZ(Math.PI / 2);
   const hubMesh = new THREE.Mesh(hubGeo, hubMat);
   hubMesh.position.x = hubX + 0.024;
   spinGroup.add(hubMesh);
 
   // Inner back cap so wheel stays completely solid from underneath/opposite side
-  const backGeo = new THREE.CircleGeometry(rimOuterR * 1.06, 8);
+  const backGeo = new THREE.CircleGeometry(rimOuterR * 1.06, 24);
   backGeo.rotateY(-Math.PI / 2);
   const backMesh = new THREE.Mesh(backGeo, tireMat);
   backMesh.position.x = -tireBeadX;
@@ -764,9 +766,9 @@ export function buildMiniTractor(options?: {
   bodyTiltGroup.add(lightsGroup);
   explodeParts.push(lightsGroup);
 
-  const hlBezelGeo = new THREE.CylinderGeometry(0.115, 0.115, 0.036, 8, 1, true);
+  const hlBezelGeo = new THREE.CylinderGeometry(0.115, 0.115, 0.036, 18, 1, true);
   hlBezelGeo.rotateX(Math.PI / 2);
-  const hlLensGeo = new THREE.CircleGeometry(0.098, 8);
+  const hlLensGeo = new THREE.CircleGeometry(0.098, 18);
 
   for (const side of [1, -1] as const) {
     const bezel = new THREE.Mesh(hlBezelGeo, chromeMat);

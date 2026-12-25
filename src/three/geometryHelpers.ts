@@ -140,7 +140,7 @@ export function createQuadGeometry(
 }
 
 /**
- * Builds a chunky deep-dish low-poly drift wheel using LatheGeometry.
+ * Builds a deep-dish drift wheel using LatheGeometry.
  * Oriented so the wheel rolls forward/backward around the X axis, with outer face at +X.
  */
 export function createDriftWheel(params: {
@@ -152,6 +152,7 @@ export function createDriftWheel(params: {
   rimLipMaterial: THREE.Material;
   rimHubMaterial: THREE.Material;
   radialSegments?: number;
+  spokeCount?: number;
 }): { wheelGroup: THREE.Group; spinGroup: THREE.Group } {
   const {
     radius,
@@ -161,7 +162,8 @@ export function createDriftWheel(params: {
     tireMaterial,
     rimLipMaterial,
     rimHubMaterial,
-    radialSegments = 10,
+    radialSegments = 24,
+    spokeCount = 5,
   } = params;
 
   const wheelGroup = new THREE.Group();
@@ -173,16 +175,20 @@ export function createDriftWheel(params: {
   const halfW = width / 2;
   const rimOuterR = radius * 0.67;
   const rimInnerR = radius * 0.56;
-  const tireShoulderR = radius * 0.94;
+  const tireShoulderR = radius * 0.955;
   const tireLipX = halfW * 0.88;
 
-  // Lean low-poly tire profile (5 points = crisp sidewall bevel + wide tread, no hidden inner face)
+  // Rounder tire carcass: rolled shoulders, fuller sidewall, wide contact patch
   const tirePts = [
     new THREE.Vector2(rimOuterR, -tireLipX),
+    new THREE.Vector2(rimOuterR * 1.08, -halfW * 0.98),
     new THREE.Vector2(tireShoulderR, -halfW),
-    new THREE.Vector2(radius, -halfW * 0.68),
-    new THREE.Vector2(radius, halfW * 0.68),
+    new THREE.Vector2(radius * 0.992, -halfW * 0.58),
+    new THREE.Vector2(radius, -halfW * 0.22),
+    new THREE.Vector2(radius, halfW * 0.22),
+    new THREE.Vector2(radius * 0.992, halfW * 0.58),
     new THREE.Vector2(tireShoulderR, halfW),
+    new THREE.Vector2(rimOuterR * 1.08, halfW * 0.98),
     new THREE.Vector2(rimOuterR, tireLipX),
   ];
   const tireGeo = new THREE.LatheGeometry(tirePts, radialSegments);
@@ -193,12 +199,14 @@ export function createDriftWheel(params: {
   tireMesh.receiveShadow = true;
   spinGroup.add(tireMesh);
 
-  // Lean deep-dish rim barrel + outer lip (open back facing axle)
+  // Deep-dish rim barrel with a rolled outer lip
   const hubX = halfW * 0.56 - dishDepth;
   const rimPts = [
-    new THREE.Vector2(rimOuterR * 1.01, tireLipX * 1.04),
-    new THREE.Vector2(rimInnerR, tireLipX * 1.06),
-    new THREE.Vector2(rimInnerR * 0.96, hubX + 0.015),
+    new THREE.Vector2(rimOuterR * 1.015, tireLipX * 1.05),
+    new THREE.Vector2(rimOuterR * 0.96, tireLipX * 1.08),
+    new THREE.Vector2(rimInnerR, tireLipX * 1.04),
+    new THREE.Vector2(rimInnerR * 0.97, hubX + 0.028),
+    new THREE.Vector2(rimInnerR * 0.94, hubX + 0.012),
   ];
   const rimGeo = new THREE.LatheGeometry(rimPts, radialSegments);
   rimGeo.rotateZ(-Math.PI / 2);
@@ -208,7 +216,7 @@ export function createDriftWheel(params: {
   rimMesh.receiveShadow = true;
   spinGroup.add(rimMesh);
 
-  // Recessed gunmetal center disc (single outward-facing low-poly cap + hub)
+  // Recessed gunmetal center disc
   const hubGeo = new THREE.CircleGeometry(rimInnerR * 0.97, radialSegments);
   hubGeo.rotateY(Math.PI / 2);
   const hubMesh = new THREE.Mesh(hubGeo, rimHubMaterial);
@@ -216,19 +224,44 @@ export function createDriftWheel(params: {
   hubMesh.receiveShadow = true;
   spinGroup.add(hubMesh);
 
-  // Raised hexagonal lug cap (gives crisp visual spin feedback!)
+  // Chunky 5-spoke alloy: each spoke runs from hub to inner rim
+  const spokeInner = rimInnerR * 0.22;
+  const spokeOuter = rimInnerR * 0.92;
+  const spokeLen = spokeOuter - spokeInner;
+  const spokeGeo = new THREE.BoxGeometry(0.03, spokeLen, 0.062);
+  for (let i = 0; i < spokeCount; i += 1) {
+    const angle = (i / spokeCount) * Math.PI * 2;
+    const midR = (spokeInner + spokeOuter) * 0.5;
+    const spoke = new THREE.Mesh(spokeGeo, rimLipMaterial);
+    spoke.position.set(
+      hubX + 0.034,
+      Math.cos(angle) * midR,
+      Math.sin(angle) * midR
+    );
+    spoke.rotation.x = -angle;
+    spoke.castShadow = true;
+    spinGroup.add(spoke);
+  }
+
+  // Raised circular lug cap
   const capGeo = new THREE.CylinderGeometry(
-    rimInnerR * 0.28,
-    rimInnerR * 0.35,
-    0.06,
-    6,
+    rimInnerR * 0.24,
+    rimInnerR * 0.30,
+    0.048,
+    Math.max(12, Math.round(radialSegments * 0.6)),
     1,
     false
   );
   capGeo.rotateZ(-Math.PI / 2);
   const capMesh = new THREE.Mesh(capGeo, rimLipMaterial);
-  capMesh.position.x = hubX + 0.04;
+  capMesh.position.x = hubX + 0.046;
   spinGroup.add(capMesh);
+
+  const capFaceGeo = new THREE.CircleGeometry(rimInnerR * 0.22, 16);
+  capFaceGeo.rotateY(Math.PI / 2);
+  const capFace = new THREE.Mesh(capFaceGeo, rimHubMaterial);
+  capFace.position.x = hubX + 0.072;
+  spinGroup.add(capFace);
 
   // Inner dark back-cap so wheel looks solid from underneath/inside
   const backGeo = new THREE.CircleGeometry(rimOuterR * 0.99, radialSegments);

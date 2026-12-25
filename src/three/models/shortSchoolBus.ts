@@ -194,7 +194,7 @@ function createBusWheel(params: {
   hubMat: THREE.Material;
 }): { wheelGroup: THREE.Group; spinGroup: THREE.Group } {
   const { radius, width, dishDepth, side, tireMat, rimMat, hubMat } = params;
-  const segs = 8;
+  const segs = 24;
 
   const wheelGroup = new THREE.Group();
   wheelGroup.name = `wheel_${side}`;
@@ -210,9 +210,14 @@ function createBusWheel(params: {
 
   const tirePts = [
     new THREE.Vector2(rimOuterR * 0.99, -lipX),
+    new THREE.Vector2(rimOuterR * 1.06, -halfW * 0.98),
     new THREE.Vector2(shoulderR, -halfW),
-    new THREE.Vector2(radius, -halfW * 0.68),
-    new THREE.Vector2(radius, halfW * 0.68),
+    new THREE.Vector2(radius * 0.992, -halfW * 0.58),
+    new THREE.Vector2(radius, -halfW * 0.22),
+    new THREE.Vector2(radius, halfW * 0.22),
+    new THREE.Vector2(radius * 0.992, halfW * 0.58),
+    new THREE.Vector2(shoulderR, halfW),
+    new THREE.Vector2(rimOuterR * 1.06, halfW * 0.98),
     new THREE.Vector2(rimOuterR, lipX),
   ];
   const tireGeo = new THREE.LatheGeometry(tirePts, segs);
@@ -238,28 +243,28 @@ function createBusWheel(params: {
   spinGroup.add(rimMesh);
 
   const backDisc = new THREE.Mesh(
-    new THREE.CircleGeometry(rimInnerR * 0.96, 6).rotateY(Math.PI / 2),
+    new THREE.CircleGeometry(rimInnerR * 0.96, 24).rotateY(Math.PI / 2),
     rimMat
   );
   backDisc.position.x = hubX - 0.005;
   spinGroup.add(backDisc);
 
   const hubCap = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.064, 0.082, 0.056, 6, 1, true).rotateZ(-Math.PI / 2),
+    new THREE.CylinderGeometry(0.064, 0.082, 0.056, 16, 1, true).rotateZ(-Math.PI / 2),
     hubMat
   );
   hubCap.position.x = hubX + 0.025;
   spinGroup.add(hubCap);
 
   const hubFace = new THREE.Mesh(
-    new THREE.CircleGeometry(0.064, 6).rotateY(Math.PI / 2),
+    new THREE.CircleGeometry(0.064, 24).rotateY(Math.PI / 2),
     hubMat
   );
   hubFace.position.x = hubX + 0.054;
   spinGroup.add(hubFace);
 
   const innerCap = new THREE.Mesh(
-    new THREE.CircleGeometry(rimOuterR * 0.99, 5).rotateY(-Math.PI / 2),
+    new THREE.CircleGeometry(rimOuterR * 0.99, 24).rotateY(-Math.PI / 2),
     tireMat
   );
   innerCap.position.x = -lipX;
@@ -551,7 +556,7 @@ export function buildShortSchoolBus(options?: {
     topFlat: 0.42,
     bottomY: -0.115,
     width: 0.16,
-    segments: 3,
+    segments: 12,
   });
 
   const fL = new THREE.Mesh(fenderGeo, bodyPaint);
@@ -791,7 +796,7 @@ export function buildShortSchoolBus(options?: {
   );
   exhGroup.add(exhPipe);
   const exhHole = new THREE.Mesh(
-    new THREE.CircleGeometry(0.052, 6).rotateY(Math.PI),
+    new THREE.CircleGeometry(0.052, 24).rotateY(Math.PI),
     wheelWell
   );
   exhHole.position.z = -0.121;
@@ -808,8 +813,8 @@ export function buildShortSchoolBus(options?: {
   lightsGroup.name = 'lights';
 
   // 2 big round glowing headlights on outer front cheeks
-  const hlBezelGeo = new THREE.CylinderGeometry(0.142, 0.152, 0.048, 8, 1, true).rotateX(Math.PI / 2);
-  const hlLensGeo = new THREE.CircleGeometry(0.118, 8);
+  const hlBezelGeo = new THREE.CylinderGeometry(0.142, 0.152, 0.048, 18, 1, true).rotateX(Math.PI / 2);
+  const hlLensGeo = new THREE.CircleGeometry(0.118, 18);
   for (const side of [1, -1] as const) {
     const bezel = new THREE.Mesh(hlBezelGeo, darkTrim);
     bezel.position.set(side * 0.59, 0.485, 1.586);
@@ -858,7 +863,7 @@ export function buildShortSchoolBus(options?: {
   }
 
   // 3 tiny glowing roof clearance dots on front (amber) and rear (red) roof slopes
-  const dotGeo = new THREE.CircleGeometry(0.036, 6);
+  const dotGeo = new THREE.CircleGeometry(0.036, 18);
   for (const dx of [-0.15, 0, 0.15]) {
     const fDot = new THREE.Mesh(dotGeo, amberMarker);
     fDot.position.set(dx, 1.665, 0.395);

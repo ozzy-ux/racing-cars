@@ -86,7 +86,7 @@ function createKartSlickWheel(params: {
   hubMat: THREE.Material;
 }): { wheelGroup: THREE.Group; spinGroup: THREE.Group } {
   const { radius, width, dishDepth, side, tireMat, rimMat, hubMat } = params;
-  const segs = 10;
+  const segs = 24;
 
   const wheelGroup = new THREE.Group();
   wheelGroup.name = `wheel_${side}`;
@@ -103,10 +103,14 @@ function createKartSlickWheel(params: {
   // Smooth flat-shouldered drift slick tire
   const tirePts = [
     new THREE.Vector2(rimOuterR, -lipX),
+    new THREE.Vector2(rimOuterR * 1.08, -halfW * 0.98),
     new THREE.Vector2(shoulderR, -halfW),
-    new THREE.Vector2(radius, -halfW * 0.72),
-    new THREE.Vector2(radius, halfW * 0.72),
+    new THREE.Vector2(radius * 0.992, -halfW * 0.60),
+    new THREE.Vector2(radius, -halfW * 0.24),
+    new THREE.Vector2(radius, halfW * 0.24),
+    new THREE.Vector2(radius * 0.992, halfW * 0.60),
     new THREE.Vector2(shoulderR, halfW),
+    new THREE.Vector2(rimOuterR * 1.08, halfW * 0.98),
     new THREE.Vector2(rimOuterR, lipX),
   ];
   const tireGeo = new THREE.LatheGeometry(tirePts, segs);
@@ -134,7 +138,7 @@ function createKartSlickWheel(params: {
 
   // Deep recessed dish back disc
   const backDisc = new THREE.Mesh(
-    new THREE.CircleGeometry(rimInnerR * 0.96, 6).rotateY(Math.PI / 2),
+    new THREE.CircleGeometry(rimInnerR * 0.96, 24).rotateY(Math.PI / 2),
     hubMat
   );
   backDisc.position.x = hubX - 0.005;
@@ -142,7 +146,7 @@ function createKartSlickWheel(params: {
 
   // Chunky center hub cap
   const hubCap = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.056, 0.072, 0.055, 6).rotateZ(-Math.PI / 2),
+    new THREE.CylinderGeometry(0.056, 0.072, 0.055, 16).rotateZ(-Math.PI / 2),
     rimMat
   );
   hubCap.position.x = hubX + 0.025;
@@ -150,7 +154,7 @@ function createKartSlickWheel(params: {
 
   // Hidden inner rear tire back cap
   const innerCap = new THREE.Mesh(
-    new THREE.CircleGeometry(rimOuterR * 0.99, 6).rotateY(-Math.PI / 2),
+    new THREE.CircleGeometry(rimOuterR * 0.99, 24).rotateY(-Math.PI / 2),
     tireMat
   );
   innerCap.position.x = -lipX;
@@ -317,8 +321,8 @@ export function buildStreetKart(options?: {
   // Slammed low, wide open-wheel arcade drift kart stance
   const frontWheelR = 0.255;
   const rearWheelR = 0.315;
-  const frontGroundY = frontWheelR * Math.cos(Math.PI / 10);
-  const rearGroundY = rearWheelR * Math.cos(Math.PI / 10);
+  const frontGroundY = frontWheelR;
+  const rearGroundY = rearWheelR;
   const frontAxleZ = 0.88;
   const rearAxleZ = -0.82;
   const bodyHalfW = 0.58;
@@ -561,7 +565,7 @@ export function buildStreetKart(options?: {
 
   // Twin centered chunky chrome/dark exhaust tips peeking from rear diffuser
   const exhGeo = new THREE.CylinderGeometry(0.042, 0.046, 0.18, 6, 1, true).rotateX(Math.PI / 2);
-  const exhHoleGeo = new THREE.CircleGeometry(0.042, 6).rotateY(Math.PI);
+  const exhHoleGeo = new THREE.CircleGeometry(0.042, 24).rotateY(Math.PI);
   for (const side of [1, -1] as const) {
     const pipeGroup = new THREE.Group();
     pipeGroup.position.set(side * 0.20, 0.205, -1.29);
@@ -614,7 +618,7 @@ export function buildStreetKart(options?: {
   // Glowing flat square headlights flush on sloped orange hood shoulders!
   const sqLightGeo = new THREE.PlaneGeometry(0.24, 0.17);
   const fogBezelGeo = new THREE.CylinderGeometry(0.088, 0.095, 0.045, 8).rotateX(Math.PI / 2);
-  const fogLensGeo = new THREE.CircleGeometry(0.072, 8);
+  const fogLensGeo = new THREE.CircleGeometry(0.072, 18);
   for (const side of [1, -1] as const) {
     const sq = new THREE.Mesh(sqLightGeo, headlight);
     sq.position.set(side * 0.39, 0.48, 0.96);

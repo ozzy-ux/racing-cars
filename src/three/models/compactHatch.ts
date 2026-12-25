@@ -116,6 +116,25 @@ function tagExplode(obj: THREE.Object3D, offset: [number, number, number]): void
   obj.userData.explodeOffset = new THREE.Vector3(offset[0], offset[1], offset[2]);
 }
 
+/** Samples a wheel-arch opening from front lip to rear lip in (z, y). */
+function sampleWheelArch(
+  centerZ: number,
+  radiusZ: number,
+  radiusY: number,
+  sillY: number,
+  steps: number
+): Array<[number, number]> {
+  const pts: Array<[number, number]> = [];
+  for (let i = 0; i <= steps; i += 1) {
+    const t = i / steps;
+    const angle = t * Math.PI; // 0 = front (+Z) -> PI = rear (-Z)
+    const z = centerZ + Math.cos(angle) * radiusZ;
+    const y = sillY + Math.sin(angle) * radiusY;
+    pts.push([z, y]);
+  }
+  return pts;
+}
+
 /**
  * Vehicle #1: Drift Compact Hatch (هاچ‌بک شهری کوچولو)
  * Built procedurally to match drift_compact_hatch_1798183365402.jpg while fixing
@@ -158,43 +177,54 @@ export function buildCompactHatch(options?: {
   const hullProfile: Array<[number, number]> = [
     // Start rear bottom -> go CCW around rear -> hood -> front -> bottom cutouts
     [-1.36, 0.21],
-    [-1.44, 0.26],
-    [-1.45, 0.70],
-    [-1.34, 0.79],
+    [-1.43, 0.25],
+    [-1.46, 0.38],
+    [-1.46, 0.58],
+    [-1.42, 0.72],
+    [-1.32, 0.79],
+    [0.22, 0.795],
     [0.57, 0.79],
-    [1.34, 0.69],
-    [1.43, 0.62],
-    [1.43, 0.26],
-    [1.36, 0.21],
-    // Front wheel arch cutout (center z=0.90, y=0.31)
-    [1.26, 0.21],
-    [1.24, 0.44],
-    [1.11, 0.63],
-    [0.90, 0.67],
-    [0.69, 0.63],
-    [0.56, 0.44],
-    [0.54, 0.21],
+    [1.08, 0.75],
+    [1.30, 0.70],
+    [1.42, 0.64],
+    [1.45, 0.52],
+    [1.45, 0.32],
+    [1.40, 0.24],
+    [1.34, 0.21],
+    // Front wheel arch cutout
+    ...sampleWheelArch(frontAxleZ, 0.355, 0.355, 0.21, 12),
     // Rocker sill span between wheels
-    [-0.52, 0.21],
-    // Rear wheel arch cutout (center z=-0.88, y=0.31)
-    [-0.54, 0.44],
-    [-0.67, 0.63],
-    [-0.88, 0.67],
-    [-1.09, 0.63],
-    [-1.22, 0.44],
-    [-1.24, 0.21],
+    [-0.525, 0.21],
+    // Rear wheel arch cutout
+    ...sampleWheelArch(rearAxleZ, 0.355, 0.355, 0.21, 12),
   ];
-  const hullGeo = extrudeSideProfileX(hullProfile, bodyWidth);
+  const hullGeo = extrudeSideProfileX(hullProfile, bodyWidth, {
+    bevelThickness: 0.014,
+    bevelSize: 0.016,
+    bevelSegments: 2,
+  });
   const hullMesh = new THREE.Mesh(hullGeo, mats.bodyPaint);
   hullMesh.name = 'hull_shell';
   lowerBodyGroup.add(hullMesh);
 
   // Subtle central hood raised ridge seated cleanly flush with beltline
-  const hoodRidgeGeo = new THREE.BoxGeometry(0.96, 0.022, 0.64);
+  const hoodRidgeGeo = new THREE.BoxGeometry(0.88, 0.018, 0.70);
   const hoodRidge = new THREE.Mesh(hoodRidgeGeo, mats.bodyPaint);
-  hoodRidge.position.set(0, 0.742, 0.96);
-  hoodRidge.rotation.x = 0.13;
+  hoodRidge.position.set(0, 0.748, 0.98);
+  hoodRidge.rotation.x = 0.11;
   lowerBodyGroup.add(hoodRidge);
+
+  // Dark recessed front grille between the round lamps
+  const grilleGeo = new THREE.BoxGeometry(0.50, 0.12, 0.035);
+  const grilleMesh = new THREE.Mesh(grilleGeo, mats.darkTrim);
+  grilleMesh.position.set(0, 0.505, 1.472);
+  lowerBodyGroup.add(grilleMesh);
+  const grilleBarGeo = new THREE.BoxGeometry(0.46, 0.012, 0.016);
+  for (const gy of [0.472, 0.505, 0.538]) {
+    const bar = new THREE.Mesh(grilleBarGeo, mats.bumperGray);
+    bar.position.set(0, gy, 1.490);
+    lowerBodyGroup.add(bar);
+  }
 
   // Front lower chin air dam / valence recess
   const valenceGeo = new THREE.BoxGeometry(1.18, 0.12, 0.08);
@@ -224,21 +254,19 @@ export function buildCompactHatch(options?: {
   fendersGroup.name = 'widebody_fenders';
 
   const frontFenderGeo = createWidebodyFenderGeometry({
-    innerRadius: 0.355,
-    outerRadius: 0.495,
-    topFlat: 0.43,
+    innerRadius: 0.348,
+    outerRadius: 0.488,
     bottomY: -0.10,
-    width: 0.16,
-    segments: 4,
+    width: 0.155,
+    segments: 14,
   });
 
   const rearFenderGeo = createWidebodyFenderGeometry({
-    innerRadius: 0.355,
-    outerRadius: 0.505,
-    topFlat: 0.45,
+    innerRadius: 0.348,
+    outerRadius: 0.498,
     bottomY: -0.10,
-    width: 0.20,
-    segments: 4,
+    width: 0.19,
+    segments: 14,
   });
 
   // Left (+X) & Right (-X) fenders using rotation.y = PI for clean outward normals
@@ -261,11 +289,22 @@ export function buildCompactHatch(options?: {
   fendersGroup.add(rR);
 
   // Sculpted side skirt rocker extensions joining front & rear fenders
-  const skirtGeo = new THREE.BoxGeometry(0.11, 0.11, 1.06);
+  const skirtGeo = new THREE.BoxGeometry(0.10, 0.10, 1.04);
   for (const side of [1, -1] as const) {
     const skirt = new THREE.Mesh(skirtGeo, mats.bodyPaint);
-    skirt.position.set(side * (bodyHalfW + 0.045), 0.265, 0.01);
+    skirt.position.set(side * (bodyHalfW + 0.042), 0.262, 0.01);
     fendersGroup.add(skirt);
+  }
+
+  // Dark cylindrical wheel-well liners so the arches read as real cavities
+  const wellGeo = new THREE.CylinderGeometry(0.332, 0.332, 0.22, 18, 1, true);
+  wellGeo.rotateZ(Math.PI / 2);
+  for (const z of [frontAxleZ, rearAxleZ]) {
+    for (const side of [1, -1] as const) {
+      const well = new THREE.Mesh(wellGeo, mats.wheelWell);
+      well.position.set(side * (bodyHalfW - 0.08), wheelR, z);
+      fendersGroup.add(well);
+    }
   }
 
   enableShadows(fendersGroup);
@@ -381,7 +420,7 @@ export function buildCompactHatch(options?: {
     const wiperPivot = new THREE.Group();
     wiperPivot.position.set(0.0, yBot + 0.015, zBot - 0.016);
     const pivotCap = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.028, 0.032, 0.028, 6).rotateX(Math.PI / 2),
+      new THREE.CylinderGeometry(0.028, 0.032, 0.028, 12).rotateX(Math.PI / 2),
       mats.darkTrim
     );
     wiperPivot.add(pivotCap);
@@ -433,29 +472,32 @@ export function buildCompactHatch(options?: {
   bodyTiltGroup.add(windowsGroup);
   explodeParts.push(windowsGroup);
 
-  // --- 5. ANCHORED TWO-ENDPLATE REAR ROOF SPOILER (fixes reference floating crease!) ---
+  // --- 5. COMPACT ROOF-LIP SPOILER seated on the rear edge of the white roof ---
   const spoilerGroup = new THREE.Group();
   spoilerGroup.name = 'roof_spoiler';
 
-  const wingBladeGeo = new THREE.BoxGeometry(1.26, 0.065, 0.30);
+  const wingBladeGeo = new THREE.BoxGeometry(1.22, 0.048, 0.24);
   const wingBlade = new THREE.Mesh(wingBladeGeo, mats.bodyPaint);
-  wingBlade.position.set(0, 1.485, -1.03);
-  wingBlade.rotation.x = -0.26;
+  wingBlade.position.set(0, 1.462, -0.92);
+  wingBlade.rotation.x = -0.22;
   spoilerGroup.add(wingBlade);
 
-  // Left & Right integrated sculpted endplates anchored solidly into the blue C-pillar top!
+  const lipGeo = new THREE.BoxGeometry(1.24, 0.032, 0.10);
+  const lip = new THREE.Mesh(lipGeo, mats.bodyPaint);
+  lip.position.set(0, 1.442, -0.80);
+  spoilerGroup.add(lip);
+
   const endplateProfile: Array<[number, number]> = [
-    [-0.78, 1.36],
-    [-1.03, 1.24],
-    [-1.22, 1.49],
-    [-1.18, 1.56],
-    [-0.86, 1.47],
-    [-0.78, 1.44],
+    [-0.72, 1.38],
+    [-1.00, 1.36],
+    [-1.04, 1.50],
+    [-0.90, 1.53],
+    [-0.74, 1.46],
   ];
-  const endplateGeo = extrudeSideProfileX(endplateProfile, 0.05);
+  const endplateGeo = extrudeSideProfileX(endplateProfile, 0.042);
   for (const side of [1, -1] as const) {
     const ep = new THREE.Mesh(endplateGeo, mats.bodyPaint);
-    ep.position.x = side * 0.608;
+    ep.position.x = side * 0.59;
     spoilerGroup.add(ep);
   }
 
@@ -470,30 +512,43 @@ export function buildCompactHatch(options?: {
 
   // Front bumper + sleek symmetrical bumperettes (clean gap below headlights)
   const frontBumper = new THREE.Mesh(
-    new THREE.BoxGeometry(1.64, 0.095, 0.13),
+    new THREE.BoxGeometry(1.52, 0.088, 0.11),
     mats.bumperGray
   );
-  frontBumper.position.set(0, 0.295, 1.468);
+  frontBumper.position.set(0, 0.292, 1.492);
   bumpersGroup.add(frontBumper);
 
-  const guardGeo = new THREE.BoxGeometry(0.105, 0.13, 0.158);
+  const bumperCornerGeo = new THREE.BoxGeometry(0.16, 0.088, 0.10);
+  for (const side of [1, -1] as const) {
+    const corner = new THREE.Mesh(bumperCornerGeo, mats.bumperGray);
+    corner.position.set(side * 0.78, 0.292, 1.445);
+    corner.rotation.y = side * 0.42;
+    bumpersGroup.add(corner);
+  }
+
+  const guardGeo = new THREE.BoxGeometry(0.09, 0.11, 0.12);
   for (const side of [1, -1] as const) {
     const fg = new THREE.Mesh(guardGeo, mats.bumperGray);
-    fg.position.set(side * 0.49, 0.298, 1.472);
+    fg.position.set(side * 0.46, 0.296, 1.502);
     bumpersGroup.add(fg);
   }
 
-  // Rear bumper + sleek symmetrical bumperettes
+  // Rear bumper + wrapped corners
   const rearBumper = new THREE.Mesh(
-    new THREE.BoxGeometry(1.64, 0.095, 0.13),
+    new THREE.BoxGeometry(1.52, 0.088, 0.11),
     mats.bumperGray
   );
-  rearBumper.position.set(0, 0.305, -1.478);
+  rearBumper.position.set(0, 0.302, -1.505);
   bumpersGroup.add(rearBumper);
 
   for (const side of [1, -1] as const) {
+    const corner = new THREE.Mesh(bumperCornerGeo, mats.bumperGray);
+    corner.position.set(side * 0.78, 0.302, -1.455);
+    corner.rotation.y = side * -0.42;
+    bumpersGroup.add(corner);
+
     const rg = new THREE.Mesh(guardGeo, mats.bumperGray);
-    rg.position.set(side * 0.49, 0.308, -1.482);
+    rg.position.set(side * 0.46, 0.306, -1.515);
     bumpersGroup.add(rg);
   }
 
@@ -502,7 +557,7 @@ export function buildCompactHatch(options?: {
     new THREE.BoxGeometry(0.46, 0.18, 0.03),
     mats.darkTrim
   );
-  plateFrame.position.set(0, 0.56, -1.445);
+  plateFrame.position.set(0, 0.56, -1.498);
   bumpersGroup.add(plateFrame);
 
   const plateMesh = new THREE.Mesh(
@@ -510,22 +565,22 @@ export function buildCompactHatch(options?: {
     mats.plateWhite
   );
   plateMesh.rotation.y = Math.PI;
-  plateMesh.position.set(0, 0.56, -1.462);
+  plateMesh.position.set(0, 0.56, -1.516);
   bumpersGroup.add(plateMesh);
 
   // Compact angled chrome drift exhaust tip peeking under rear-left bumper
-  const exhaustGeo = new THREE.CylinderGeometry(0.052, 0.058, 0.28, 8, 1, true);
+  const exhaustGeo = new THREE.CylinderGeometry(0.052, 0.058, 0.28, 16, 1, true);
   exhaustGeo.rotateX(Math.PI / 2);
   const exhaustOuter = new THREE.Mesh(exhaustGeo, mats.chrome);
-  exhaustOuter.position.set(-0.46, 0.23, -1.46);
+  exhaustOuter.position.set(-0.46, 0.23, -1.52);
   exhaustOuter.rotation.y = 0.08;
   bumpersGroup.add(exhaustOuter);
 
   const exhaustHole = new THREE.Mesh(
-    new THREE.CircleGeometry(0.052, 8).rotateY(Math.PI),
+    new THREE.CircleGeometry(0.052, 16).rotateY(Math.PI),
     mats.wheelWell
   );
-  exhaustHole.position.set(-0.47, 0.23, -1.595);
+  exhaustHole.position.set(-0.47, 0.23, -1.655);
   exhaustHole.rotation.y = 0.08;
   bumpersGroup.add(exhaustHole);
 
@@ -539,22 +594,27 @@ export function buildCompactHatch(options?: {
   lightsGroup.name = 'lights';
 
   // Round glowing front headlights in crisp beveled circular housings
-  const hlHousingGeo = new THREE.CylinderGeometry(0.132, 0.142, 0.05, 10, 1, false);
+  const hlHousingGeo = new THREE.CylinderGeometry(0.128, 0.138, 0.048, 20, 1, false);
   hlHousingGeo.rotateX(Math.PI / 2);
-  const hlLensGeo = new THREE.CircleGeometry(0.106, 10);
+  const hlRingGeo = new THREE.TorusGeometry(0.118, 0.012, 8, 20);
+  const hlLensGeo = new THREE.CircleGeometry(0.104, 20);
 
   for (const side of [1, -1] as const) {
     const housing = new THREE.Mesh(hlHousingGeo, mats.bumperGray);
-    housing.position.set(side * 0.51, 0.54, 1.43);
+    housing.position.set(side * 0.50, 0.545, 1.468);
     lightsGroup.add(housing);
 
+    const ring = new THREE.Mesh(hlRingGeo, mats.chrome);
+    ring.position.set(side * 0.50, 0.545, 1.494);
+    lightsGroup.add(ring);
+
     const lens = new THREE.Mesh(hlLensGeo, mats.headlight);
-    lens.position.set(side * 0.51, 0.54, 1.458);
+    lens.position.set(side * 0.50, 0.545, 1.496);
     lightsGroup.add(lens);
   }
 
   // Amber side markers cleanly seated ahead of front widebody fender cheeks
-  const markerGeo = new THREE.CircleGeometry(0.036, 6);
+  const markerGeo = new THREE.CircleGeometry(0.036, 12);
   for (const side of [1, -1] as const) {
     const marker = new THREE.Mesh(markerGeo, mats.amberMarker);
     marker.rotation.y = side === 1 ? Math.PI / 2 : -Math.PI / 2;
@@ -570,15 +630,15 @@ export function buildCompactHatch(options?: {
   for (const side of [1, -1] as const) {
     const cx = side * 0.53;
     const bezel = new THREE.Mesh(tlBezelGeo, mats.darkTrim);
-    bezel.position.set(cx, 0.58, -1.445);
+    bezel.position.set(cx, 0.58, -1.495);
     lightsGroup.add(bezel);
 
     const redLens = new THREE.Mesh(tlRedGeo, mats.taillight);
-    redLens.position.set(cx - side * 0.042, 0.58, -1.458);
+    redLens.position.set(cx - side * 0.042, 0.58, -1.512);
     lightsGroup.add(redLens);
 
     const amberLens = new THREE.Mesh(tlAmberGeo, mats.amberMarker);
-    amberLens.position.set(cx + side * 0.105, 0.58, -1.458);
+    amberLens.position.set(cx + side * 0.105, 0.58, -1.512);
     lightsGroup.add(amberLens);
   }
 
@@ -652,7 +712,8 @@ export function buildCompactHatch(options?: {
       tireMaterial: mats.tireRubber,
       rimLipMaterial: mats.rimLip,
       rimHubMaterial: mats.rimHub,
-      radialSegments: 10,
+      radialSegments: 24,
+      spokeCount: 5,
     });
     wheelGroup.name = wp.name;
     wheelGroup.position.set(wp.x, wheelR, wp.z);
