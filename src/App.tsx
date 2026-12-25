@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Download } from 'lucide-react';
+import { Box, Download } from 'lucide-react';
 import {
   VEHICLES,
   VehicleFilter,
@@ -14,10 +14,12 @@ import { VehicleCard } from './components/VehicleCard';
 import { LightboxModal } from './components/LightboxModal';
 import { CompareSection } from './components/CompareSection';
 import { BlenderGuide } from './components/BlenderGuide';
+import { Vehicle3DModal } from './components/Vehicle3DModal';
 
 export default function App() {
   const [filter, setFilter] = useState<VehicleFilter>('all');
   const [activeVehicleId, setActiveVehicleId] = useState<string | null>(null);
+  const [viewer3DVehicle, setViewer3DVehicle] = useState<VehicleItem | null>(null);
   const [compareLeftId, setCompareLeftId] = useState<string>('street-kart');
   const [compareRightId, setCompareRightId] = useState<string>('mini-tractor');
   const [downloadingAll, setDownloadingAll] = useState(false);
@@ -70,6 +72,15 @@ export default function App() {
 
   const handleInspect = useCallback((item: VehicleItem) => {
     setActiveVehicleId(item.id);
+  }, []);
+
+  const handleOpen3D = useCallback((item: VehicleItem) => {
+    setActiveVehicleId(null);
+    setViewer3DVehicle(item);
+  }, []);
+
+  const handleClose3D = useCallback(() => {
+    setViewer3DVehicle(null);
   }, []);
 
   const handleCloseLightbox = useCallback(() => {
@@ -204,6 +215,96 @@ export default function App() {
                   ·
                 </span>
                 <span>{toPersianDigits(counts.heavy)} سنگین</span>
+                <span aria-hidden="true" className="text-[#415069]">
+                  ·
+                </span>
+                <div className="inline-flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => handleOpen3D(VEHICLES[0])}
+                    className="inline-flex items-center gap-1 font-semibold text-[#f2b705] transition-colors hover:text-[#ffca28]"
+                  >
+                    <Box className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>مدل 3D شماره ۱</span>
+                  </button>
+                  <span aria-hidden="true" className="text-[#415069]">
+                    ·
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => handleOpen3D(VEHICLES[1])}
+                    className="inline-flex items-center gap-1 font-semibold text-[#f2b705] transition-colors hover:text-[#ffca28]"
+                  >
+                    <Box className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>شماره ۲</span>
+                  </button>
+                  <span aria-hidden="true" className="text-[#415069]">
+                    ·
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => handleOpen3D(VEHICLES[2])}
+                    className="inline-flex items-center gap-1 font-semibold text-[#f2b705] transition-colors hover:text-[#ffca28]"
+                  >
+                    <Box className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>شماره ۳</span>
+                  </button>
+                  <span aria-hidden="true" className="text-[#415069]">
+                    ·
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => handleOpen3D(VEHICLES[3])}
+                    className="inline-flex items-center gap-1 font-semibold text-[#f2b705] transition-colors hover:text-[#ffca28]"
+                  >
+                    <Box className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>شماره ۴</span>
+                  </button>
+                  <span aria-hidden="true" className="text-[#415069]">
+                    ·
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => handleOpen3D(VEHICLES[4])}
+                    className="inline-flex items-center gap-1 font-semibold text-[#f2b705] transition-colors hover:text-[#ffca28]"
+                  >
+                    <Box className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>شماره ۵</span>
+                  </button>
+                  <span aria-hidden="true" className="text-[#415069]">
+                    ·
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => handleOpen3D(VEHICLES[5])}
+                    className="inline-flex items-center gap-1 font-semibold text-[#f2b705] transition-colors hover:text-[#ffca28]"
+                  >
+                    <Box className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>شماره ۶</span>
+                  </button>
+                  <span aria-hidden="true" className="text-[#415069]">
+                    ·
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => handleOpen3D(VEHICLES[6])}
+                    className="inline-flex items-center gap-1 font-semibold text-[#f2b705] transition-colors hover:text-[#ffca28]"
+                  >
+                    <Box className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>شماره ۷</span>
+                  </button>
+                  <span aria-hidden="true" className="text-[#415069]">
+                    ·
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => handleOpen3D(VEHICLES[7])}
+                    className="inline-flex items-center gap-1 font-semibold text-[#f2b705] transition-colors hover:text-[#ffca28]"
+                  >
+                    <Box className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>شماره ۸</span>
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -244,6 +345,7 @@ export default function App() {
                 item={item}
                 onInspect={handleInspect}
                 onDownload={handleDownloadSingle}
+                onOpen3D={handleOpen3D}
               />
             ))}
           </div>
@@ -279,7 +381,10 @@ export default function App() {
         onPrev={handlePrev}
         onNext={handleNext}
         onDownload={handleDownloadSingle}
+        onOpen3D={handleOpen3D}
       />
+
+      <Vehicle3DModal item={viewer3DVehicle} onClose={handleClose3D} />
 
       {notice && (
         <div

@@ -1,4 +1,5 @@
-import { Download, Maximize2 } from 'lucide-react';
+import { Box, Download, Maximize2 } from 'lucide-react';
+import { has3DModel } from '../three/registry';
 import { VehicleItem } from '../utils/vehicles';
 import { VehicleImage } from './VehicleImage';
 
@@ -6,9 +7,11 @@ interface VehicleCardProps {
   item: VehicleItem;
   onInspect: (item: VehicleItem) => void;
   onDownload: (item: VehicleItem) => void;
+  onOpen3D?: (item: VehicleItem) => void;
 }
 
-export function VehicleCard({ item, onInspect, onDownload }: VehicleCardProps) {
+export function VehicleCard({ item, onInspect, onDownload, onOpen3D }: VehicleCardProps) {
+  const modelReady = has3DModel(item.id);
   return (
     <article className="group flex flex-col overflow-hidden rounded-2xl border border-[#253042] bg-[#131924] transition-colors duration-200 hover:border-[#374863]">
       <button
@@ -24,6 +27,12 @@ export function VehicleCard({ item, onInspect, onDownload }: VehicleCardProps) {
           accentHex={item.accentHex}
           className="transition-transform duration-300 ease-out group-hover:scale-[1.03]"
         />
+        {modelReady && (
+          <span className="pointer-events-none absolute right-3 top-3 inline-flex items-center gap-1 rounded-lg bg-[#f2b705] px-2 py-1 text-[11px] font-bold text-[#11151d] shadow-md">
+            <Box className="h-3 w-3" aria-hidden="true" />
+            <span>3D آماده</span>
+          </span>
+        )}
         <span className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-black/55 to-transparent opacity-0 transition-opacity duration-200 group-hover:opacity-100" />
         <span className="pointer-events-none absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-lg bg-[#0c1017]/85 px-2.5 py-1.5 text-xs font-medium text-[#eef2f7] opacity-0 backdrop-blur-sm transition-opacity duration-200 group-hover:opacity-100">
           <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -58,14 +67,26 @@ export function VehicleCard({ item, onInspect, onDownload }: VehicleCardProps) {
         </p>
 
         <div className="mt-4 flex items-center justify-between gap-2 border-t border-[#202a3a] pt-3">
-          <button
-            type="button"
-            onClick={() => onInspect(item)}
-            className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-1.5 py-1 text-xs font-medium text-[#eef2f7] transition-colors duration-150 hover:text-[#f2b705]"
-          >
-            <Maximize2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span>جزئیات</span>
-          </button>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => onInspect(item)}
+              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-1.5 py-1 text-xs font-medium text-[#eef2f7] transition-colors duration-150 hover:text-[#f2b705]"
+            >
+              <Maximize2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>جزئیات</span>
+            </button>
+            {modelReady && onOpen3D && (
+              <button
+                type="button"
+                onClick={() => onOpen3D(item)}
+                className="inline-flex items-center gap-1 whitespace-nowrap rounded-lg bg-[#f2b705]/15 px-2 py-1 text-xs font-semibold text-[#f2b705] transition-colors duration-150 hover:bg-[#f2b705] hover:text-[#11151d]"
+              >
+                <Box className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>3D</span>
+              </button>
+            )}
+          </div>
 
           <button
             type="button"

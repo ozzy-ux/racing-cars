@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import {
+  Box,
   ChevronLeft,
   ChevronRight,
   Download,
@@ -7,6 +8,7 @@ import {
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
+import { has3DModel } from '../three/registry';
 import { VehicleItem, toPersianDigits } from '../utils/vehicles';
 import { VehicleImage } from './VehicleImage';
 
@@ -18,6 +20,7 @@ interface LightboxModalProps {
   onPrev: () => void;
   onNext: () => void;
   onDownload: (item: VehicleItem) => void;
+  onOpen3D?: (item: VehicleItem) => void;
 }
 
 export function LightboxModal({
@@ -28,6 +31,7 @@ export function LightboxModal({
   onPrev,
   onNext,
   onDownload,
+  onOpen3D,
 }: LightboxModalProps) {
   const [zoomed, setZoomed] = useState(false);
 
@@ -224,14 +228,27 @@ export function LightboxModal({
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={() => onDownload(item)}
-            className="mt-6 inline-flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-[#f2b705] px-5 py-3 text-sm font-semibold text-[#11151d] transition-colors duration-150 hover:bg-[#ffca28]"
-          >
-            <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>دانلود این تصویر</span>
-          </button>
+          <div className="mt-6 flex flex-col gap-2.5">
+            {has3DModel(item.id) && onOpen3D && (
+              <button
+                type="button"
+                onClick={() => onOpen3D(item)}
+                className="inline-flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-[#f2b705]/50 bg-[#f2b705]/15 px-5 py-3 text-sm font-semibold text-[#f2b705] transition-colors duration-150 hover:bg-[#f2b705] hover:text-[#11151d]"
+              >
+                <Box className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>نمایش مدل سه‌بعدی (Three.js)</span>
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={() => onDownload(item)}
+              className="inline-flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-[#f2b705] px-5 py-3 text-sm font-semibold text-[#11151d] transition-colors duration-150 hover:bg-[#ffca28]"
+            >
+              <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>دانلود این تصویر</span>
+            </button>
+          </div>
         </aside>
       </div>
     </div>
