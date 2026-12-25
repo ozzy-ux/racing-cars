@@ -41,8 +41,69 @@ export function extrudeSideProfileX(
 }
 
 /**
- * Creates a faceted widebody fender arch extruded outward along +X (positive side) or -X (mirrored).
+ * Offsets a 2D (z, y) arch polyline outward by a constant perpendicular distance `d`
+ * using exact line-line miter intersections. Endpoints are intersected with `y = bottomY`
+ * so the legs sit flush on the sill while keeping exact uniform thickness top to bottom.
+ */
+function offsetArchPolyline(
+  pts: Array<[number, number]>,
+  d: number,
+  bottomY: number
+): Array<[number, number]> {
+  const segCount = pts.length - 1;
+  const lines: Array<{ pz: number; py: number; dz: number; dy: number }> = [];
+
+  for (let i = 0; i < segCount; i += 1) {
+    const [z0, y0] = pts[i];
+    const [z1, y1] = pts[i + 1];
+    const dz = z1 - z0;
+    const dy = y1 - y0;
+    const len = Math.hypot(dz, dy) || 1;
+    // pts runs rear(-Z) -> up(+Y) -> front(+Z), so outward normal is (-dy, dz)/len
+    const nz = -dy / len;
+    const ny = dz / len;
+    lines.push({ pz: z0 + nz * d, py: y0 + ny * d, dz, dy });
+  }
+
+  const out: Array<[number, number]> = [];
+
+  // Start endpoint: intersect first offset line with horizontal y = bottomY
+  {
+    const l = lines[0];
+    const t = Math.abs(l.dy) > 1e-6 ? (bottomY - l.py) / l.dy : 0;
+    out.push([l.pz + l.dz * t, bottomY]);
+  }
+
+  // Interior miter corners
+  for (let i = 1; i < segCount; i += 1) {
+    const a = lines[i - 1];
+    const b = lines[i];
+    const denom = a.dz * b.dy - a.dy * b.dz;
+    if (Math.abs(denom) < 1e-6) {
+      out.push([b.pz, b.py]);
+    } else {
+      const rz = b.pz - a.pz;
+      const ry = b.py - a.py;
+      const t = (rz * b.dy - ry * b.dz) / denom;
+      out.push([a.pz + a.dz * t, a.py + a.dy * t]);
+    }
+  }
+
+  // End endpoint: intersect last offset line with horizontal y = bottomY
+  {
+    const l = lines[segCount - 1];
+    const t = Math.abs(l.dy) > 1e-6 ? (bottomY - l.py) / l.dy : 0;
+    out.push([l.pz + l.dz * t, bottomY]);
+  }
+
+  return out;
+}
+
+/**
+ * Creates a crisp flat-topped 5-facet widebody fender arch with strictly uniform
+ * perpendicular thickness across the legs, shoulder chamfers, and flat crown.
  * Profile points lie in (localZ, localY) relative to wheel center.
+ * Extrudes outward along +X (mirror via rotation.y = Math.PI for the opposite side).
  */
 export function createWidebodyFenderGeometry(params: {
   innerRadius: number;
@@ -52,59 +113,104 @@ export function createWidebodyFenderGeometry(params: {
   bottomY: number;
   segments?: number;
 }): THREE.BufferGeometry {
-  const { innerRadius, outerRadius, width, bottomY, segments = 5 } = params;
+  const { innerRadius, outerRadius, width, topFlat, bottomY, segments = 4 } = params;
 
-  const shape = new THREE.Shape();
+  const isBoxy = segments <= 3;
+  const outerTopY = topFlat !== undefined ? Math.min(outerRadius, topFlat) : outerRadius * 0.90;
 
-  // Outer arch points from rear (-Z) to front (+Z) with crisp chamfered facets
-  const outerPts: Array<[number, number]> = [];
-  const innerPts: Array<[number, number]> = [];
+  // Single uniform perpendicular band thickness across the entire arch
+  const bandRoot = THREE.MathUtils.clamp(outerTopY - innerRadius, 0.062, 0.085);
+  // Crisp uniform shoulder bevel from body root (x=0) down to outer wheel lip (x=width)
+  const bandLip = bandRoot * 0.78;
 
-  for (let i = 0; i <= segments; i += 1) {
-    const t = i / segments;
-    const angle = Math.PI - t * Math.PI; // pi (rear) -> 0 (front)
-    const cosA = Math.cos(angle);
-    const sinA = Math.sin(angle);
+  // Concentric flat-topped 5-facet inner wheel-well cutout (full clearance over tire)
+  const iTopY = innerRadius;
+  const iTopHalfZ = innerRadius * (isBoxy ? 0.45 : 0.43);
+  const iShoulderZ = innerRadius * (isBoxy ? 0.88 : 0.87);
+  const iShoulderY = innerRadius * (isBoxy ? 0.63 : 0.65);
+  const iBaseZ = innerRadius * 1.03;
 
-    // Subtle boxy shoulder flatten on top of the widebody arch
-    let oy = sinA * outerRadius;
-    const ox = cosA * outerRadius * 1.06;
-    if (params.topFlat !== undefined && oy > params.topFlat) {
-      oy = params.topFlat;
-    }
-    outerPts.push([ox, Math.max(bottomY, oy)]);
+  const inner: Array<[number, number]> = [
+    [-iBaseZ, bottomY],
+    [-iShoulderZ, iShoulderY],
+    [-iTopHalfZ, iTopY],
+    [iTopHalfZ, iTopY],
+    [iShoulderZ, iShoulderY],
+    [iBaseZ, bottomY],
+  ];
 
-    const ix = cosA * innerRadius * 1.02;
-    const iy = Math.max(bottomY, sinA * innerRadius);
-    innerPts.push([ix, iy]);
+  // Exact parallel miter offsets guarantee identical thickness on every facet!
+  const outerRoot = offsetArchPolyline(inner, bandRoot, bottomY);
+  const outerLip = offsetArchPolyline(inner, bandLip, bottomY);
+
+  const positions: number[] = [];
+  const uvs: number[] = [];
+
+  const pushQuad = (
+    a: [number, number, number],
+    b: [number, number, number],
+    c: [number, number, number],
+    d: [number, number, number],
+    u0: number,
+    u1: number
+  ) => {
+    positions.push(
+      a[0], a[1], a[2],
+      b[0], b[1], b[2],
+      c[0], c[1], c[2],
+      a[0], a[1], a[2],
+      c[0], c[1], c[2],
+      d[0], d[1], d[2]
+    );
+    uvs.push(u0, 0, u1, 0, u1, 1, u0, 0, u1, 1, u0, 1);
+  };
+
+  const count = outerRoot.length;
+  for (let i = 0; i < count - 1; i += 1) {
+    const u0 = i / (count - 1);
+    const u1 = (i + 1) / (count - 1);
+
+    const oR0: [number, number, number] = [0, outerRoot[i][1], outerRoot[i][0]];
+    const oR1: [number, number, number] = [0, outerRoot[i + 1][1], outerRoot[i + 1][0]];
+    const oL0: [number, number, number] = [width, outerLip[i][1], outerLip[i][0]];
+    const oL1: [number, number, number] = [width, outerLip[i + 1][1], outerLip[i + 1][0]];
+    const iL0: [number, number, number] = [width, inner[i][1], inner[i][0]];
+    const iL1: [number, number, number] = [width, inner[i + 1][1], inner[i + 1][0]];
+    const iR0: [number, number, number] = [0, inner[i][1], inner[i][0]];
+    const iR1: [number, number, number] = [0, inner[i + 1][1], inner[i + 1][0]];
+
+    // 1. Sloped outer widebody shoulder face (body root -> outer wheel lip)
+    pushQuad(oR0, oR1, oL1, oL0, u0, u1);
+    // 2. Crisp flat side arch face (+X outward)
+    pushQuad(oL0, oL1, iL1, iL0, u0, u1);
+    // 3. Inner wheel-well arch ceiling (facing tire)
+    pushQuad(iR0, iL0, iL1, iR1, u0, u1);
+    // 4. Inner body-side back face (-X outward, keeps mesh watertight in exploded view)
+    pushQuad(oR0, iR0, iR1, oR1, u0, u1);
   }
 
-  // Crisp straight vertical lower skirt drop (zero bell-bottom flare)
-  shape.moveTo(outerPts[0][0], bottomY);
-  for (let i = 0; i < outerPts.length; i += 1) {
-    shape.lineTo(outerPts[i][0], outerPts[i][1]);
-  }
-  shape.lineTo(outerPts[outerPts.length - 1][0], bottomY);
-  shape.lineTo(innerPts[innerPts.length - 1][0], bottomY);
-  for (let i = innerPts.length - 1; i >= 0; i -= 1) {
-    shape.lineTo(innerPts[i][0], innerPts[i][1]);
-  }
-  shape.lineTo(innerPts[0][0], bottomY);
-  shape.closePath();
+  // Bottom foot caps (y = bottomY, outward normal -Y)
+  pushQuad(
+    [0, bottomY, outerRoot[0][0]],
+    [width, bottomY, outerLip[0][0]],
+    [width, bottomY, inner[0][0]],
+    [0, bottomY, inner[0][0]],
+    0,
+    1
+  );
+  const last = count - 1;
+  pushQuad(
+    [0, bottomY, outerRoot[last][0]],
+    [0, bottomY, inner[last][0]],
+    [width, bottomY, inner[last][0]],
+    [width, bottomY, outerLip[last][0]],
+    0,
+    1
+  );
 
-  const geo = new THREE.ExtrudeGeometry(shape, {
-    depth: width,
-    bevelEnabled: false,
-    curveSegments: 1,
-    steps: 1,
-  });
-
-  // ExtrudeGeometry puts profile in (x, y) and depth along +z.
-  // Rotate so profile.x -> +Z, profile.y -> +Y, depth (0..width) -> X (0..+width)
-  geo.rotateY(-Math.PI / 2);
-  // After rotateY(-PI/2): original z in [0, width] -> x in [-width, 0].
-  // Shift by +width so it extrudes outward along [0, +width].
-  geo.translate(width, 0, 0);
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
   geo.computeVertexNormals();
   return geo;
 }

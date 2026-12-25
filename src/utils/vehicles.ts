@@ -88,28 +88,6 @@ export const VEHICLES: VehicleItem[] = [
     estimatedTris: '950–1,450',
   },
   {
-    id: 'street-kart',
-    titleFa: 'کارت خیابانی',
-    titleEn: 'Street Drift Kart',
-    filename: 'drift-street-kart.jpg',
-    src: '/src/assets/images/drift_street_kart_1798183661975.jpg',
-    vehicleSize: 'small',
-    sizeLabel: 'کوچک',
-    roleLabel: 'شتاب انفجاری',
-    modelingMethod: 'فریم باز Low-Poly',
-    summary:
-      'گوکارت کوتاه و فوق‌العاده پهن با اسپویلر عقب بزرگ برای رسیدن سریع به بالاترین سرعت در پیست‌های فنی.',
-    rearFocus: 'باله‌ی عقب بلند و تایرهای عقب بزرگ‌تر از جلو، حس مسابقه‌ی آرکید خالص رو منتقل می‌کنه.',
-    baseParts: [
-      'پلتفرم تخت و خیلی کوتاه نزدیک زمین',
-      'دماغه‌ی زاویه‌دار ساده و چراغ جلوی نوارمانند',
-      'باله‌ی عقب دوپایه روی بخش موتور',
-      'چرخ‌های عقب پهن‌تر از چرخ‌های جلو',
-    ],
-    accentHex: '#ff784f',
-    estimatedTris: '600–950',
-  },
-  {
     id: 'rally-coupe',
     titleFa: 'کوپه‌ی رالی',
     titleEn: 'Pocket Rally Coupe',

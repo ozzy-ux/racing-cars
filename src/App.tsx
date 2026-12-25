@@ -20,7 +20,7 @@ export default function App() {
   const [filter, setFilter] = useState<VehicleFilter>('all');
   const [activeVehicleId, setActiveVehicleId] = useState<string | null>(null);
   const [viewer3DVehicle, setViewer3DVehicle] = useState<VehicleItem | null>(null);
-  const [compareLeftId, setCompareLeftId] = useState<string>('street-kart');
+  const [compareLeftId, setCompareLeftId] = useState<string>('compact-hatch');
   const [compareRightId, setCompareRightId] = useState<string>('mini-tractor');
   const [downloadingAll, setDownloadingAll] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
@@ -195,10 +195,10 @@ export default function App() {
           <div className="flex flex-col justify-between gap-6 border-b border-[#1e2736] pb-8 lg:flex-row lg:items-end">
             <div className="max-w-2xl">
               <h1 className="text-3xl font-bold leading-tight tracking-tight text-[#eef2f7] sm:text-4xl text-balance">
-                گاراژ ۱۶ ماشین دریفت Low-Poly
+                گاراژ ۱۵ ماشین دریفت Low-Poly
               </h1>
               <p className="mt-3 text-sm leading-relaxed text-[#9aa8bc] sm:text-base">
-                هر ۱۶ ماشین با استایل یکدست سه‌بعدی وایدبادی در سه سایز کوچک، متوسط و سنگین
+                هر ۱۵ ماشین با استایل یکدست سه‌بعدی وایدبادی در سه سایز کوچک، متوسط و سنگین
                 آماده برای مسابقه‌ی ۸نفره روی وب.
               </p>
               <div className="mt-4 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-[#7f8fa6] tabular-nums">
@@ -366,7 +366,7 @@ export default function App() {
 
       <footer className="border-t border-[#1e2736] py-8">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 text-xs text-[#708098] sm:flex-row sm:px-6 lg:px-8">
-          <span>گاراژ کانسپت — ۱۶ ماشین دریفت Low-Poly</span>
+          <span>گاراژ کانسپت — ۱۵ ماشین دریفت Low-Poly</span>
           <a href="#gallery" className="transition-colors hover:text-[#eef2f7]">
             بازگشت به بالا
           </a>

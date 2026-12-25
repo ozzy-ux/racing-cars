@@ -10,7 +10,6 @@ import { buildPizzaPickup } from './models/pizzaPickup';
 import { buildPoliceSedan } from './models/policeSedan';
 import { buildRallyCoupe } from './models/rallyCoupe';
 import { buildShortSchoolBus } from './models/shortSchoolBus';
-import { buildStreetKart } from './models/streetKart';
 import { buildSurferVan } from './models/surferVan';
 import { buildTacoVan } from './models/tacoVan';
 import { buildTaxiSedan } from './models/taxiSedan';
@@ -43,10 +42,6 @@ export const VEHICLE_MODEL_REGISTRY: Record<string, RegisteredVehicleModel> = {
   'beach-buggy': {
     builder: buildBeachBuggy,
     defaultPaintHex: '#35c4b8',
-  },
-  'street-kart': {
-    builder: buildStreetKart,
-    defaultPaintHex: '#f28c38',
   },
   'rally-coupe': {
     builder: buildRallyCoupe,
