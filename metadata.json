@@ -1,0 +1,6 @@
+{
+  "name": "گاراژ کانسپت",
+  "description": "گالری و مرجع بررسی ماشین‌های استایلایزد Low-Poly برای بازی مسابقه‌ای وب.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
